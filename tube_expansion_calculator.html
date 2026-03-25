@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>튜브 확관율 계산기 — TEMA RCB 7.3</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body>
+<nav style="background:#1e293b;display:flex;flex-wrap:wrap;gap:0;padding:0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:sticky;top:0;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3);">
+  <a href="ASME_UG27_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">1. ASME UG-27 Shell &amp; Head 두께</a>
+  <a href="ASME%20B31.1_Pipe_Thickness_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">2. ASME B31.1 배관 두께</a>
+  <a href="ASME%20B16.5_Flange_Dimensions.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">3. ASME B16.5 플랜지 치수표</a>
+  <a href="TEMA_Shell_Min_Thickness_Check.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">4. TEMA Shell 최소 두께</a>
+  <a href="tube_expansion_calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;border-bottom:2px solid #2557a7;white-space:nowrap;">5. 튜브 확관율</a>
+</nav>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const DEFAULT_MATERIAL_DATA = [
+      {
+        id: 1,
+        category: "Carbon & Low Alloy Steel",
+        materials: [
+          { name: "Carbon Steel (SA-179, SA-214)", min: 5, max: 8, hardness: "≤ HB 180", note: "일반적인 확관 가능" },
+          { name: "Low Alloy Steel (Cr-Mo)", min: 5, max: 8, hardness: "≤ HB 200", note: "예열 필요할 수 있음" },
+        ],
+      },
+      {
+        id: 2,
+        category: "Stainless Steel",
+        materials: [
+          { name: "SS 304 / 304L", min: 3, max: 6, hardness: "≤ HB 160", note: "가공경화 주의" },
+          { name: "SS 316 / 316L", min: 3, max: 6, hardness: "≤ HB 160", note: "가공경화 주의" },
+          { name: "SS 321 / 347", min: 3, max: 6, hardness: "≤ HB 160", note: "안정화 스테인리스" },
+          { name: "Duplex SS (2205)", min: 3, max: 5, hardness: "≤ HB 250", note: "높은 강도, 낮은 확관율 권장" },
+        ],
+      },
+      {
+        id: 3,
+        category: "Copper & Copper Alloy",
+        materials: [
+          { name: "Copper (C10200)", min: 5, max: 8, hardness: "≤ HB 70", note: "연질, 확관 용이" },
+          { name: "Admiralty Brass (C44300)", min: 5, max: 8, hardness: "≤ HB 85", note: "내부식성 우수" },
+          { name: "Aluminum Brass (C68700)", min: 4, max: 7, hardness: "≤ HB 90", note: "해수용도 적합" },
+          { name: "90/10 Cu-Ni (C70600)", min: 4, max: 7, hardness: "≤ HB 100", note: "내해수 부식성" },
+          { name: "70/30 Cu-Ni (C71500)", min: 4, max: 7, hardness: "≤ HB 110", note: "고내식성" },
+        ],
+      },
+      {
+        id: 4,
+        category: "Nickel Alloy",
+        materials: [
+          { name: "Monel 400 (N04400)", min: 5, max: 8, hardness: "≤ HB 150", note: "화학, 해수 설비" },
+          { name: "Inconel 600 (N06600)", min: 3, max: 6, hardness: "≤ HB 180", note: "고온 산화 저항" },
+          { name: "Inconel 625 (N06625)", min: 3, max: 5, hardness: "≤ HB 220", note: "고강도, 낮은 확관율" },
+          { name: "Hastelloy C-276 (N10276)", min: 3, max: 5, hardness: "≤ HB 210", note: "강산성 환경" },
+          { name: "Incoloy 825 (N08825)", min: 3, max: 6, hardness: "≤ HB 180", note: "황산, 인산 환경" },
+        ],
+      },
+      {
+        id: 5,
+        category: "Titanium & Special",
+        materials: [
+          { name: "Titanium Grade 1 (R50250)", min: 3, max: 5, hardness: "≤ HB 120", note: "순 티타늄, 연질" },
+          { name: "Titanium Grade 2 (R50400)", min: 3, max: 5, hardness: "≤ HB 140", note: "가장 일반적" },
+          { name: "Titanium Grade 12 (R53400)", min: 3, max: 5, hardness: "≤ HB 180", note: "Mo 함유, 내식성 우수" },
+          { name: "탄탈륨 Tantalum (R05200)", min: 3, max: 5, hardness: "≤ HB 110", note: "강산(HCl·H₂SO₄) 환경, 극고가" },
+          { name: "탄탈륨 Tantalum-2.5W (R05252)", min: 3, max: 5, hardness: "≤ HB 130", note: "W 함유로 강도 향상, 내산성 동일" },
+        ],
+      },
+      {
+        id: 6,
+        category: "Aluminum",
+        materials: [
+          { name: "Aluminum 1100", min: 5, max: 8, hardness: "≤ HB 30", note: "순알루미늄, 연질" },
+          { name: "Aluminum 3003", min: 5, max: 8, hardness: "≤ HB 40", note: "내식성 개선" },
+          { name: "Aluminum 6061-T6", min: 4, max: 7, hardness: "≤ HB 95", note: "구조용 알루미늄" },
+        ],
+      },
+    ];
+
+    // ── React Context: 모든 하위 컴포넌트가 공유하는 재질 데이터 ──
+    const MaterialContext = React.createContext(DEFAULT_MATERIAL_DATA);
+
+    const COLORS = {
+      primary: "#1a3a6b",
+      secondary: "#0f172a",
+      accent: "#2557a7",
+      success: "#16a34a",
+      warning: "#d97706",
+      danger: "#dc2626",
+      bgLight: "#f0f4ff",
+      border: "#cbd5e1",
+    };
+
+    function InputField({ label, field, unit, tooltip, value, onChange }) {
+      return (
+        <div style={{ flex: 1, minWidth: 140 }}>
+          <label style={{ fontSize: 12, fontWeight: 600, color: "#475569", display: "block", marginBottom: 4 }}>
+            {label} <span style={{ color: "#94a3b8" }}>({unit})</span>
+          </label>
+          <input
+            type="number"
+            step="0.001"
+            value={value}
+            onChange={(e) => onChange(field, e.target.value)}
+            placeholder="0.00"
+            style={{
+              width: "100%", padding: "9px 12px", border: "1.5px solid #cbd5e1",
+              borderRadius: 8, fontSize: 14, outline: "none", boxSizing: "border-box",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "#2557a7")}
+            onBlur={(e) => (e.target.style.borderColor = "#cbd5e1")}
+          />
+          {tooltip && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3 }}>{tooltip}</div>}
+        </div>
+      );
+    }
+
+    function StatusBadge({ value, min, max }) {
+      if (value === null || value === "") return null;
+      const num = parseFloat(value);
+      if (isNaN(num)) return null;
+      if (num < min) return <span style={{ background: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 600 }}>미달 (부족)</span>;
+      if (num > max) return <span style={{ background: "#fee2e2", color: "#991b1b", padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 600 }}>초과 (과확관)</span>;
+      return <span style={{ background: "#dcfce7", color: "#166534", padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 600 }}>적정 범위</span>;
+    }
+
+    function MaterialSearch({ setSelectedMat, setMatMin, setMatMax, goToStep }) {
+      const MATERIAL_DATA = React.useContext(MaterialContext);
+      const [search, setSearch] = useState("");
+
+      const filtered = MATERIAL_DATA.map((cat) => ({
+        ...cat,
+        materials: cat.materials.filter((m) =>
+          m.name.toLowerCase().includes(search.toLowerCase()) ||
+          cat.category.toLowerCase().includes(search.toLowerCase())
+        ),
+      })).filter((cat) => cat.materials.length > 0);
+
+      return (
+        <div>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontWeight: 600, fontSize: 14, color: "#374151", display: "block", marginBottom: 6 }}>재질명 검색</label>
+            <input
+              type="text"
+              placeholder="예: Carbon Steel, Titanium, 304, 탄탈륨..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{
+                width: "100%", padding: "10px 14px", border: `1.5px solid ${COLORS.border}`,
+                borderRadius: 8, fontSize: 14, outline: "none", boxSizing: "border-box",
+              }}
+              onFocus={(e) => (e.target.style.borderColor = COLORS.accent)}
+              onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+            />
+          </div>
+
+          {filtered.map((cat) => (
+            <div key={cat.id} style={{ marginBottom: 20 }}>
+              <div style={{ background: COLORS.primary, color: "white", padding: "8px 14px", borderRadius: "8px 8px 0 0", fontWeight: 700, fontSize: 13 }}>
+                {cat.category}
+              </div>
+              <div style={{ border: `1px solid ${COLORS.border}`, borderTop: "none", borderRadius: "0 0 8px 8px", overflow: "hidden" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ background: "#f8fafc" }}>
+                      <th style={{ padding: "8px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.border}`, fontWeight: 600, color: "#475569" }}>재질명</th>
+                      <th style={{ padding: "8px 12px", textAlign: "center", borderBottom: `1px solid ${COLORS.border}`, fontWeight: 600, color: "#475569", whiteSpace: "nowrap" }}>확관율 범위</th>
+                      <th style={{ padding: "8px 12px", textAlign: "center", borderBottom: `1px solid ${COLORS.border}`, fontWeight: 600, color: "#475569" }}>경도 기준</th>
+                      <th style={{ padding: "8px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.border}`, fontWeight: 600, color: "#475569" }}>비고</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cat.materials.map((m, i) => (
+                      <tr
+                        key={i}
+                        onClick={() => { setSelectedMat(m.name); setMatMin(m.min); setMatMax(m.max); goToStep(1); }}
+                        style={{
+                          background: i % 2 === 0 ? "white" : "#f8fafc",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <td style={{ padding: "8px 12px", borderBottom: "1px solid #f1f5f9", color: "#1e293b", fontWeight: 500 }}>{m.name}</td>
+                        <td style={{ padding: "8px 12px", textAlign: "center", borderBottom: "1px solid #f1f5f9" }}>
+                          <span style={{ background: "#dbeafe", color: COLORS.primary, padding: "3px 10px", borderRadius: 999, fontWeight: 700, fontSize: 13 }}>
+                            {m.min} ~ {m.max} %
+                          </span>
+                        </td>
+                        <td style={{ padding: "8px 12px", textAlign: "center", borderBottom: "1px solid #f1f5f9", color: "#64748b", fontWeight: 500 }}>{m.hardness}</td>
+                        <td style={{ padding: "8px 12px", borderBottom: "1px solid #f1f5f9", color: "#64748b" }}>{m.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+
+          <div style={{ marginTop: 16, padding: 12, background: "#e8f0fe", borderRadius: 8, fontSize: 13, color: "#1a3a6b", textAlign: "center" }}>
+            💡 재질을 클릭하면 확관율 범위가 자동 설정되고 다음 단계로 이동합니다.
+          </div>
+        </div>
+      );
+    }
+
+    function ExpansionCalculator({ sharedInputs, setSharedInputs, selectedMat, setSelectedMat, matMin, setMatMin, matMax, setMatMax }) {
+      const MATERIAL_DATA = React.useContext(MaterialContext);
+      const [d2, setD2] = useState("");
+      const [result, setResult] = useState(null);
+
+      const inputs = { ...sharedInputs, d2 };
+
+      const allMaterials = MATERIAL_DATA.flatMap((c) => c.materials);
+
+      const handleChange = (field, value) => {
+        if (field === "d2") { setD2(value); }
+        else { setSharedInputs((prev) => ({ ...prev, [field]: value })); }
+        setResult(null);
+      };
+
+      const handleMaterialSelect = (name) => {
+        const mat = allMaterials.find((m) => m.name === name);
+        if (mat) { setMatMin(mat.min); setMatMax(mat.max); }
+        setSelectedMat(name);
+      };
+
+      const calculate = () => {
+        const d1 = parseFloat(inputs.d1);
+        const od = parseFloat(inputs.od);
+        const D = parseFloat(inputs.D);
+        const d2 = parseFloat(inputs.d2);
+
+        if ([d1, od, D, d2].some(isNaN)) { alert("모든 입력값을 숫자로 입력하세요."); return; }
+        const t1 = (od - d1) / 2;
+        const t2 = (D - d2) / 2;
+        if (t1 <= 0 || t2 <= 0) { alert("튜브 벽두께가 0 이하입니다. 입력값을 확인하세요."); return; }
+        if (D <= od) { alert("튜브시트 홀 직경(D)은 튜브 외경(OD)보다 커야 합니다."); return; }
+
+        const expansionRate = ((d2 - d1) / (D - d1)) * 100;
+        const wallReduction = ((t1 - t2) / t1) * 100;
+        const clearance = (D - od) / 2;
+
+        setResult({
+          t1: t1.toFixed(2), t2: t2.toFixed(2),
+          clearance: clearance.toFixed(2),
+          expansionRate: expansionRate.toFixed(2),
+          wallReduction: wallReduction.toFixed(2),
+        });
+      };
+
+      return (
+        <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
+
+          {/* ── 왼쪽: 재질 선택 + 공식 ── */}
+          <div style={{ flex: "1 1 260px" }}>
+            <div style={{ background: COLORS.bgLight, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+              <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 8 }}>재질 선택 (TEMA 기준 범위 자동 설정)</label>
+              <select
+                value={selectedMat}
+                onChange={(e) => handleMaterialSelect(e.target.value)}
+                style={{ width: "100%", padding: "9px 12px", border: `1.5px solid ${COLORS.border}`, borderRadius: 8, fontSize: 13, background: "white", outline: "none" }}
+              >
+                <option value="">-- 재질 선택 --</option>
+                {MATERIAL_DATA.map((cat) => cat.materials.map((m) => (
+                  <option key={m.name} value={m.name}>{m.name}</option>
+                )))}
+              </select>
+              <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ fontSize: 12, color: "#64748b" }}>최소 확관율 (%)</label>
+                  <input type="number" value={matMin} onChange={(e) => setMatMin(parseFloat(e.target.value))}
+                    style={{ width: "100%", padding: "7px 10px", border: `1.5px solid ${COLORS.border}`, borderRadius: 7, fontSize: 13, marginTop: 3, outline: "none", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ fontSize: 12, color: "#64748b" }}>최대 확관율 (%)</label>
+                  <input type="number" value={matMax} onChange={(e) => setMatMax(parseFloat(e.target.value))}
+                    style={{ width: "100%", padding: "7px 10px", border: `1.5px solid ${COLORS.border}`, borderRadius: 7, fontSize: 13, marginTop: 3, outline: "none", boxSizing: "border-box" }} />
+                </div>
+              </div>
+              <div style={{ marginTop: 10, padding: "8px 12px", background: "white", borderRadius: 8,
+                border: `1px solid ${COLORS.border}`, fontSize: 12, color: "#475569", textAlign: "center" }}>
+                TEMA 권장 확관율: <strong style={{ color: COLORS.primary, fontSize: 15 }}>{matMin} ~ {matMax} %</strong>
+              </div>
+            </div>
+
+            <div style={{ background: "#fffbeb", border: "1px solid #fbbf24", borderRadius: 10, padding: 14, fontSize: 12 }}>
+              <div style={{ fontWeight: 700, color: "#92400e", marginBottom: 6 }}>📐 TEMA RCB 7.3 확관율 계산 공식</div>
+              <div style={{ color: "#78350f", lineHeight: 1.9, fontFamily: "monospace" }}>
+                확관율 (E) = (d₂ - d₁) / (D - d₁) × 100 [%]<br />
+                두께감소율 = (t₁ - t₂) / t₁ × 100 [%]<br />
+                t₁ = (OD - d₁) / 2 &nbsp;|&nbsp; t₂ = (D - d₂) / 2
+              </div>
+            </div>
+          </div>
+
+          {/* ── 오른쪽: 입력값 + 계산 + 결과 ── */}
+          <div style={{ flex: "1 1 260px" }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 10 }}>치수 입력</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
+              <InputField label="d₁ : 확관 전 내경" field="d1" unit="mm" tooltip="튜브 원래 안쪽 직경" value={inputs.d1} onChange={handleChange} />
+              <InputField label="OD : 튜브 외경" field="od" unit="mm" tooltip="튜브 바깥쪽 직경" value={inputs.od} onChange={handleChange} />
+              <InputField label="D : 튜브시트 홀 직경" field="D" unit="mm" tooltip="튜브시트의 구멍 직경" value={inputs.D} onChange={handleChange} />
+              <InputField label="d₂ : 확관 후 내경" field="d2" unit="mm" tooltip="확관 작업 후 내경 측정값" value={inputs.d2} onChange={handleChange} />
+            </div>
+
+            <button
+              onClick={calculate}
+              style={{
+                width: "100%", padding: "12px 0", background: COLORS.primary,
+                color: "white", border: "none", borderRadius: 10, fontSize: 15,
+                fontWeight: 700, cursor: "pointer", letterSpacing: 0.5,
+                boxShadow: "0 2px 8px rgba(30,64,175,0.3)",
+              }}
+            >
+              확관율 계산하기
+            </button>
+
+            {result && (
+              <div style={{ marginTop: 18 }}>
+                <div style={{ fontWeight: 700, fontSize: 14, color: COLORS.secondary, marginBottom: 10 }}>📊 계산 결과</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  {[
+                    { label: "원래 벽두께 (t₁)", value: result.t1, unit: "mm", color: "#1a3a6b" },
+                    { label: "확관 후 벽두께 (t₂)", value: result.t2, unit: "mm", color: "#1a3a6b" },
+                    { label: "초기 간격 (Clearance)", value: result.clearance, unit: "mm", color: "#64748b" },
+                    { label: "두께감소율", value: result.wallReduction, unit: "%", color: "#0f766e" },
+                  ].map((item) => (
+                    <div key={item.label} style={{ background: "#f8fafc", border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: 12 }}>
+                      <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>{item.label}</div>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: item.color }}>{item.value} <span style={{ fontSize: 12 }}>{item.unit}</span></div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{
+                  padding: 16, borderRadius: 12,
+                  background: parseFloat(result.expansionRate) >= matMin && parseFloat(result.expansionRate) <= matMax ? "#f0fdf4" : parseFloat(result.expansionRate) < matMin ? "#fffbeb" : "#fff1f2",
+                  border: `2px solid ${parseFloat(result.expansionRate) >= matMin && parseFloat(result.expansionRate) <= matMax ? "#4ade80" : parseFloat(result.expansionRate) < matMin ? "#fbbf24" : "#f87171"}`,
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                    <div>
+                      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>실제 확관율 (TEMA RCB 7.3)</div>
+                      <div style={{ fontSize: 34, fontWeight: 900, color: "#1a3a6b" }}>{result.expansionRate} %</div>
+                      <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>권장 범위: {matMin} ~ {matMax} %</div>
+                    </div>
+                    <StatusBadge value={result.expansionRate} min={matMin} max={matMax} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+        </div>
+      );
+    }
+
+    function TargetCalculator({ sharedInputs, setSharedInputs, selectedMat, setSelectedMat, matMin, setMatMin, matMax, setMatMax }) {
+      const MATERIAL_DATA = React.useContext(MaterialContext);
+      const [targetRate, setTargetRate] = useState("");
+      const [result, setResult]   = useState(null);
+
+      const inputs = sharedInputs;
+
+      const allMaterials = MATERIAL_DATA.flatMap((c) => c.materials);
+
+      const handleChange = (field, value) => {
+        setSharedInputs((p) => ({ ...p, [field]: value }));
+        setResult(null);
+      };
+
+      const handleMaterialSelect = (name) => {
+        const mat = allMaterials.find((m) => m.name === name);
+        if (mat) {
+          setMatMin(mat.min);
+          setMatMax(mat.max);
+          setTargetRate(((mat.min + mat.max) / 2).toFixed(1));
+        }
+        setSelectedMat(name);
+        setResult(null);
+      };
+
+      const calculate = () => {
+        const E  = parseFloat(targetRate);
+        const d1 = parseFloat(inputs.d1);
+        const od = parseFloat(inputs.od);
+        const D  = parseFloat(inputs.D);
+
+        if ([E, d1, od, D].some(isNaN))  { alert("모든 항목을 입력하세요."); return; }
+        if (E <= 0 || E >= 100)           { alert("목표 확관율은 0~100% 사이 값을 입력하세요."); return; }
+        if (D <= od)  { alert("튜브시트 홀 직경(D)은 튜브 외경(OD)보다 커야 합니다."); return; }
+        const t1 = (od - d1) / 2;
+        if (t1 <= 0)  { alert("튜브 벽두께가 0 이하입니다. 입력값을 확인하세요."); return; }
+
+        // ── 핵심 계산 ──
+        // Target Inside Diameter After Expansion
+        const d2       = d1 + (E / 100) * (D - d1);
+        const t2       = (D - d2) / 2;
+        const wallRed  = ((t1 - t2) / t1) * 100;
+        const clearance = (D - od) / 2;
+        const expansion = d2 - d1;
+
+        // TEMA 권장 내경 범위
+        const d2_min = d1 + (matMin / 100) * (D - d1);
+        const d2_max = d1 + (matMax / 100) * (D - d1);
+
+        setResult({
+          d2:        d2.toFixed(2),
+          t1:        t1.toFixed(2),
+          t2:        t2.toFixed(2),
+          wallRed:   wallRed.toFixed(2),
+          clearance: clearance.toFixed(2),
+          expansion: expansion.toFixed(2),
+          d2_min:    d2_min.toFixed(2),
+          d2_max:    d2_max.toFixed(2),
+        });
+      };
+
+      const inRange = result
+        ? parseFloat(result.d2) >= parseFloat(result.d2_min) &&
+          parseFloat(result.d2) <= parseFloat(result.d2_max)
+        : null;
+
+      return (
+        <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
+
+          {/* ── 왼쪽: 재질 선택 + 목표 확관율 입력 ── */}
+          <div style={{ flex: "1 1 260px" }}>
+
+            {/* ① 재질 선택 */}
+            <div style={{ background: COLORS.bgLight, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+              <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 8 }}>
+                ① 재질 선택 — TEMA 권장 확관율 자동 적용
+              </label>
+              <select
+                value={selectedMat}
+                onChange={(e) => handleMaterialSelect(e.target.value)}
+                style={{ width: "100%", padding: "9px 12px", border: `1.5px solid ${COLORS.border}`,
+                  borderRadius: 8, fontSize: 13, background: "white", outline: "none" }}
+              >
+                <option value="">-- 재질 선택 --</option>
+                {MATERIAL_DATA.map((cat) => cat.materials.map((m) => (
+                  <option key={m.name} value={m.name}>{m.name} ({m.min}~{m.max}%)</option>
+                )))}
+              </select>
+              <div style={{ marginTop: 10, padding: "8px 12px", background: "white", borderRadius: 8,
+                border: `1px solid ${COLORS.border}`, fontSize: 12, color: "#475569", textAlign: "center" }}>
+                TEMA 권장 확관율: <strong style={{ color: COLORS.primary, fontSize: 15 }}>{matMin} ~ {matMax} %</strong>
+              </div>
+            </div>
+
+            {/* ② 목표 확관율 입력 */}
+            <div style={{ background: "#f0fdf4", border: "1px solid #4ade80", borderRadius: 10, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <label style={{ fontSize: 13, fontWeight: 700, color: "#166534" }}>
+                  ② 목표 확관율 입력
+                </label>
+                <span style={{ fontSize: 22, fontWeight: 900, color: COLORS.primary }}>
+                  {targetRate || "—"} %
+                </span>
+              </div>
+              <input
+                type="number" step="0.1" value={targetRate}
+                onChange={(e) => { setTargetRate(e.target.value); setResult(null); }}
+                placeholder={`예: ${((matMin + matMax) / 2).toFixed(1)}`}
+                style={{ width: "100%", padding: "10px 12px", border: "1.5px solid #4ade80",
+                  borderRadius: 8, fontSize: 18, outline: "none", fontWeight: 700,
+                  boxSizing: "border-box", marginBottom: 10 }}
+                onFocus={(e) => (e.target.style.borderColor = "#16a34a")}
+                onBlur={(e)  => (e.target.style.borderColor = "#4ade80")}
+              />
+              <div style={{ display: "flex", gap: 6 }}>
+                {[["최소", matMin, "#fef3c7", "#fbbf24", "#92400e"],
+                  ["중간", ((matMin + matMax) / 2).toFixed(1), "#dcfce7", "#4ade80", "#166534"],
+                  ["최대", matMax, "#fee2e2", "#f87171", "#991b1b"]].map(([lbl, val, bg, bd, fc]) => (
+                  <button key={lbl}
+                    onClick={() => { setTargetRate(String(val)); setResult(null); }}
+                    style={{ flex: 1, padding: "8px 4px", background: bg, border: `1px solid ${bd}`,
+                      borderRadius: 7, cursor: "pointer", fontSize: 11, fontWeight: 700, color: fc }}>
+                    {lbl}<br />{val}%
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ── 오른쪽: 치수 입력 + 공식 + 계산 버튼 + 결과 ── */}
+          <div style={{ flex: "1 1 260px" }}>
+            {/* ③ 튜브 치수 입력 */}
+            <div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 10 }}>
+                ③ 튜브 치수 입력
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+                <InputField label="d₁ : 확관 전 내경"    field="d1" unit="mm" tooltip="튜브 원래 안쪽 직경"  value={inputs.d1} onChange={handleChange} />
+                <InputField label="OD : 튜브 외경"        field="od" unit="mm" tooltip="튜브 바깥쪽 직경"     value={inputs.od} onChange={handleChange} />
+                <InputField label="D : 튜브시트 홀 직경"  field="D"  unit="mm" tooltip="튜브시트의 구멍 직경" value={inputs.D}  onChange={handleChange} />
+              </div>
+            </div>
+
+            {/* 수식 */}
+            <div style={{ background: "#fffbeb", border: "1px solid #fbbf24", borderRadius: 10,
+              padding: 12, marginBottom: 14, fontSize: 12 }}>
+              <span style={{ fontWeight: 700, color: "#92400e" }}>📐 공식: </span>
+              <span style={{ fontFamily: "monospace", color: "#78350f" }}>
+                d₂ = d₁ + (E / 100) × (D − d₁)
+              </span>
+            </div>
+
+            {/* 계산 버튼 */}
+            <button onClick={calculate} style={{
+              width: "100%", padding: "13px 0", background: "#16a34a",
+              color: "white", border: "none", borderRadius: 10, fontSize: 15,
+              fontWeight: 800, cursor: "pointer", letterSpacing: 0.5,
+              boxShadow: "0 3px 10px rgba(22,163,74,0.35)", marginBottom: 20,
+            }}>
+              확관후 목표 내경 계산 (Target ID After Expansion)
+            </button>
+
+          {/* ── 결과 ── */}
+          {result && (
+            <div>
+              {/* 핵심 결과 */}
+              <div style={{ padding: 24, borderRadius: 14, background: "#f0fdf4",
+                border: "3px solid #16a34a", marginBottom: 20, textAlign: "center" }}>
+                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6 }}>
+                  Target Inside Diameter After Expansion (d₂)
+                </div>
+                <div style={{ fontSize: 52, fontWeight: 900, color: "#16a34a", lineHeight: 1 }}>
+                  {result.d2}
+                </div>
+                <div style={{ fontSize: 20, fontWeight: 600, color: "#16a34a", marginTop: 4 }}>mm</div>
+                <div style={{ fontSize: 13, color: "#64748b", marginTop: 10 }}>
+                  확관량: <strong>+{result.expansion} mm</strong>
+                  &nbsp;|&nbsp; <span style={{ fontSize: 26, fontWeight: 900, color: "#1a3a6b" }}>목표 확관율: {targetRate} %</span>
+                </div>
+              </div>
+
+              {/* TEMA 권장 범위 대비 */}
+              <div style={{ padding: 16, borderRadius: 12, background: "#eef2f9",
+                border: "1px solid #b8c9e4", marginBottom: 16 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.primary, marginBottom: 12 }}>
+                  📏 TEMA 권장 내경 범위 비교 ({matMin}% ~ {matMax}%)
+                </div>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  {[
+                    { lbl: `최소 d₂ (${matMin}%)`, val: result.d2_min, bg: "#fef3c7", bd: "#fbbf24", fc: "#92400e" },
+                    { lbl: `최대 d₂ (${matMax}%)`, val: result.d2_max, bg: "#dcfce7", bd: "#4ade80", fc: "#166534" },
+                    { lbl: "계산 d₂",               val: result.d2,
+                      bg: inRange ? "#f0fdf4" : "#fff1f2",
+                      bd: inRange ? "#4ade80" : "#f87171",
+                      fc: inRange ? "#16a34a" : "#dc2626" },
+                  ].map((item) => (
+                    <div key={item.lbl} style={{ flex: 1, minWidth: 110, background: item.bg,
+                      borderRadius: 10, padding: "12px 14px", border: `1.5px solid ${item.bd}`, textAlign: "center" }}>
+                      <div style={{ fontSize: 11, color: item.fc, marginBottom: 4, fontWeight: 600 }}>{item.lbl}</div>
+                      <div style={{ fontSize: 22, fontWeight: 900, color: item.fc }}>{item.val} mm</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 12, fontSize: 12, color: inRange ? "#166534" : "#991b1b",
+                  fontWeight: 600, padding: "8px 12px",
+                  background: inRange ? "#dcfce7" : "#fee2e2", borderRadius: 8 }}>
+                  {inRange
+                    ? `✅ 계산된 d₂(${result.d2} mm)는 TEMA 권장 범위(${result.d2_min} ~ ${result.d2_max} mm) 내에 있습니다.`
+                    : `⚠️ 계산된 d₂(${result.d2} mm)는 TEMA 권장 범위(${result.d2_min} ~ ${result.d2_max} mm)를 벗어납니다.`}
+                </div>
+              </div>
+
+              {/* 세부 수치 */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 12 }}>
+                {[
+                  { label: "원래 벽두께 (t₁)",    value: result.t1,        unit: "mm", color: "#1a3a6b" },
+                  { label: "확관 후 벽두께 (t₂)", value: result.t2,        unit: "mm", color: "#1a3a6b" },
+                  { label: "초기 간격 (Clearance)", value: result.clearance, unit: "mm", color: "#64748b" },
+                  { label: "두께감소율",              value: result.wallRed,   unit: "%",  color: "#0f766e" },
+                ].map((item) => (
+                  <div key={item.label} style={{ background: "#f8fafc",
+                    border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: 14 }}>
+                    <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 4 }}>{item.label}</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: item.color }}>
+                      {item.value} <span style={{ fontSize: 13 }}>{item.unit}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        {/* 오른쪽 컬럼 닫기 */}
+        </div>
+
+      );
+    }
+
+    function App() {
+      const [activeTab, setActiveTab] = useState(0);
+      const [sharedInputs, setSharedInputs] = useState({ d1: "", od: "", D: "" });
+      const [selectedMat, setSelectedMat] = useState("Carbon Steel (SA-179, SA-214)");
+      const [matMin, setMatMin] = useState(5);
+      const [matMax, setMatMax] = useState(8);
+
+      const tabs = [
+        { label: "재질별 확관율 기준", icon: "📋" },
+        { label: "확관율 계산",        icon: "🔢" },
+        { label: "목표 확관후 내경",   icon: "🎯" },
+      ];
+
+      return (
+        <MaterialContext.Provider value={DEFAULT_MATERIAL_DATA}>
+          <div style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", minHeight: "100vh", background: "#f4f6fb" }}>
+
+            {/* ── 헤더 ── */}
+            <div style={{ background: "linear-gradient(135deg, #1a3a6b, #2557a7)", color: "white", padding: "20px 24px 0", boxShadow: "0 4px 16px rgba(26,58,107,0.3)" }}>
+              <div style={{ maxWidth: 860, margin: "0 auto" }}>
+                <div style={{ fontSize: 11, letterSpacing: 2, opacity: 0.7, marginBottom: 4 }}>HEAT EXCHANGER DESIGN TOOL</div>
+                <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 2 }}>튜브 확관율 계산기</div>
+                <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 16 }}>TEMA RCB 7.3 기준 | Tubesheet Expanding Joint</div>
+
+                {/* 스테퍼 */}
+                <div style={{ display: "flex", alignItems: "center", gap: 0, paddingBottom: 12 }}>
+                  {tabs.map((tab, i) => (
+                    <React.Fragment key={i}>
+                      <button onClick={() => setActiveTab(i)} style={{
+                        display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
+                        background: activeTab === i ? "white" : "transparent",
+                        color: activeTab === i ? "#1a3a6b" : "rgba(255,255,255,0.75)",
+                        border: "none", borderRadius: activeTab === i ? "8px 8px 0 0" : "8px",
+                        cursor: "pointer", fontWeight: activeTab === i ? 700 : 500, fontSize: 13,
+                      }}>
+                        <span style={{
+                          display: "inline-flex", alignItems: "center", justifyContent: "center",
+                          width: 24, height: 24, borderRadius: "50%", fontSize: 12, fontWeight: 700,
+                          background: i < activeTab ? "#4ade80" : activeTab === i ? "#1a3a6b" : "rgba(255,255,255,0.25)",
+                          color: i < activeTab ? "#fff" : activeTab === i ? "#fff" : "rgba(255,255,255,0.8)",
+                        }}>{i < activeTab ? "✓" : i + 1}</span>
+                        {tab.label}
+                      </button>
+                      {i < tabs.length - 1 && (
+                        <div style={{ width: 24, height: 2, background: i < activeTab ? "#4ade80" : "rgba(255,255,255,0.3)", flexShrink: 0 }} />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* ── 컨텐츠 ── */}
+            <div style={{ maxWidth: 860, margin: "0 auto", padding: "24px 16px" }}>
+              <div style={{ background: "white", borderRadius: 14, padding: 24, boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                {activeTab === 0 && <MaterialSearch setSelectedMat={setSelectedMat} setMatMin={setMatMin} setMatMax={setMatMax} goToStep={setActiveTab} />}
+                {activeTab === 1 && <ExpansionCalculator sharedInputs={sharedInputs} setSharedInputs={setSharedInputs} selectedMat={selectedMat} setSelectedMat={setSelectedMat} matMin={matMin} setMatMin={setMatMin} matMax={matMax} setMatMax={setMatMax} />}
+                {activeTab === 2 && <TargetCalculator sharedInputs={sharedInputs} setSharedInputs={setSharedInputs} selectedMat={selectedMat} setSelectedMat={setSelectedMat} matMin={matMin} setMatMin={setMatMin} matMax={matMax} setMatMax={setMatMax} />}
+              </div>
+              <div style={{ marginTop: 16, padding: 14, background: "white", borderRadius: 10, fontSize: 11, color: "#94a3b8", borderLeft: "4px solid #2557a7" }}>
+                <strong style={{ color: "#64748b" }}>참고:</strong> 본 계산기는 TEMA RCB 7.3 기준을 참조하였습니다.
+                실제 작업 시 재질 인증서(MTR), 경도 측정값, 현장 조건을 반드시 확인하고 담당 엔지니어의 검토를 받으십시오.
+                확관율 범위는 튜브시트 재질, 표면 처리 상태, 그루브 유무에 따라 달라질 수 있습니다.
+              </div>
+            </div>
+          </div>
+        </MaterialContext.Provider>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+<footer style="background:#1e293b;color:#94a3b8;text-align:center;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;line-height:1.8;margin-top:32px;">
+  <div style="max-width:640px;margin:0 auto;">
+    <p style="color:#cbd5e1;font-weight:600;margin-bottom:4px;">Disclaimer</p>
+    <p>본 계산기는 학습 및 참고 목적으로 제작되었습니다.<br>
+    계산기의 사용으로 인해 발생하는 직접적·간접적 손해에 대해 책임을 지지 않습니다.<br>
+    실제 설계 시 반드시 공인된 전문 엔지니어의 검토를 받으시기 바랍니다.</p>
+    <p style="margin-top:12px;color:#64748b;">&copy; 2026 Marine. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>

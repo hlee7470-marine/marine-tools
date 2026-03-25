@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TEMA Shell Min. Thickness</title>
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-light: #2557a7;
+      --accent: #e85d04;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --border: #d0d7e3;
+      --text: #1c2333;
+      --text-sub: #5a6272;
+      --green: #0d7a3e;
+      --green-bg: #eaf6f0;
+      --green-bd: #0d7a3e;
+      --yellow: #92400e;
+      --yellow-bg: #fef3c7;
+      --blue-bg: #e8f0fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 18px 16px 14px; text-align: center;
+      position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    .header-sub { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; opacity: .7; margin-bottom: 3px; }
+    .header h1 { font-size: 17px; font-weight: 700; }
+    .header p { font-size: 11px; opacity: .65; margin-top: 3px; }
+
+    /* Card */
+    .main { padding: 14px; max-width: 480px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,.05); }
+    .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .step { background: var(--primary); color: #fff; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Class buttons */
+    .class-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .cls-btn { border: 2px solid var(--border); border-radius: 8px; padding: 11px 4px; background: #f8f9fc; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; transition: all .15s; }
+    .cls-btn.on { border-color: var(--primary-light); background: var(--blue-bg); }
+    .cls-btn .big { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .cls-btn .small { font-size: 10px; color: var(--text-sub); margin-top: 2px; line-height: 1.3; }
+    .cls-btn.on .big { color: var(--primary-light); }
+
+    /* Unit toggle */
+    .unit-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .unit-toggle { display: flex; background: #f0f2f7; border-radius: 8px; padding: 3px; }
+    .unit-btn { padding: 5px 16px; border: none; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-sub); transition: all .15s; }
+    .unit-btn.on { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+
+    /* Input */
+    .inp-wrap { position: relative; }
+    .diam-inp { width: 100%; border: 2px solid var(--border); border-radius: 8px; padding: 13px 52px 13px 16px; font-size: 22px; font-weight: 700; color: var(--text); background: #fafbfe; outline: none; -webkit-appearance: none; transition: border-color .15s; }
+    .diam-inp:focus { border-color: var(--primary-light); background: #fff; }
+    .inp-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; color: var(--text-sub); }
+    .range-hint { font-size: 11px; color: var(--text-sub); margin-top: 6px; }
+    .range-hint b { color: var(--primary); }
+
+    /* Material */
+    .mat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mat-btn { border: 2px solid var(--border); border-radius: 8px; padding: 14px 10px; background: #fafbfe; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; transition: all .15s; }
+    .mat-btn.on { border-color: var(--primary-light); background: var(--blue-bg); }
+    .mat-icon { font-size: 24px; margin-bottom: 5px; }
+    .mat-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .mat-desc { font-size: 10px; color: var(--text-sub); margin-top: 2px; line-height: 1.3; }
+    .mat-btn.on .mat-name { color: var(--primary-light); }
+
+    /* Result */
+    .result-card { background: var(--green-bg); border: 2px solid var(--green-bd); border-radius: 12px; padding: 18px 16px; margin-bottom: 12px; }
+    .res-header { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 12px; }
+    .res-big { font-size: 48px; font-weight: 800; color: var(--green); line-height: 1; }
+    .res-mm { font-size: 20px; font-weight: 600; color: var(--green); opacity: .75; margin-top: 2px; }
+    .res-sch { font-size: 28px; font-weight: 800; color: var(--green); line-height: 1.2; }
+    .res-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+    .res-row b { color: var(--text); font-weight: 600; }
+    .res-divider { border: none; border-top: 1px solid #c3e6d5; margin: 12px 0; }
+
+    /* Full table */
+    .tbl-wrap { overflow-x: auto; }
+    .tema-tbl { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 320px; }
+    .tema-tbl th { background: var(--blue-bg); color: var(--primary); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 7px 8px; text-align: center; border: 1px solid var(--border); }
+    .tema-tbl td { padding: 7px 8px; border: 1px solid #e8ecf4; text-align: center; font-size: 11px; vertical-align: middle; }
+    .tema-tbl tr.hi td { background: #e8f0fe; font-weight: 700; }
+    .tema-tbl tr.hi td.res-col { background: #d1fae5; color: var(--green); font-weight: 800; font-size: 12px; }
+    .badge { background: #f0f2f7; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+    .badge.g { background: var(--green); color: #fff; }
+
+    /* Warning */
+    .warn { background: var(--yellow-bg); border: 1px solid #fcd34d; border-radius: 12px; padding: 11px 13px; margin-bottom: 12px; font-size: 11px; color: var(--yellow); line-height: 1.55; }
+    .warn b { display: block; margin-bottom: 2px; font-size: 12px; }
+
+    /* Empty */
+    .empty { text-align: center; padding: 32px 16px; color: var(--text-sub); }
+    .empty .ico { font-size: 42px; margin-bottom: 10px; }
+    .empty p { font-size: 13px; }
+
+    /* Footer */
+    .footer { text-align: center; padding: 12px 16px 28px; font-size: 11px; color: var(--text-sub); line-height: 1.7; }
+  </style>
+</head>
+<body>
+<nav style="background:#1e293b;display:flex;flex-wrap:wrap;gap:0;padding:0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:sticky;top:0;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3);">
+  <a href="ASME_UG27_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">1. ASME UG-27 Shell &amp; Head 두께</a>
+  <a href="ASME%20B31.1_Pipe_Thickness_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">2. ASME B31.1 배관 두께</a>
+  <a href="ASME%20B16.5_Flange_Dimensions.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">3. ASME B16.5 플랜지 치수표</a>
+  <a href="TEMA_Shell_Min_Thickness_Check.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;border-bottom:2px solid #3b82f6;white-space:nowrap;">4. TEMA Shell 최소 두께</a>
+  <a href="tube_expansion_calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">5. 튜브 확관율</a>
+</nav>
+<div class="header">
+  <div class="header-sub">TEMA 10th Edition · 2019</div>
+  <h1>Shell Minimum Thickness</h1>
+  <p>Table R-3.1.3 &amp; CB-3.1.3 (RCB-3.1.3)</p>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-title"><span class="step">1</span> TEMA Class</div>
+    <div class="class-grid" style="grid-template-columns:1fr 1fr;">
+      <button class="cls-btn" id="cR" onclick="setClass('R')">
+        <div class="big">R</div>
+        <div class="small">Refinery &amp; Severe Service<br><span style="font-size:9px;opacity:.7">Table R-3.1.3</span></div>
+      </button>
+      <button class="cls-btn" id="cCB" onclick="setClass('CB')">
+        <div class="big">C / B</div>
+        <div class="small">Commercial &amp; Chemical<br><span style="font-size:9px;opacity:.7">Table CB-3.1.3</span></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-title"><span class="step">2</span> Shell 내경 (Nominal)</div>
+    <div class="unit-row">
+      <div class="unit-toggle">
+        <button class="unit-btn" id="uMM" onclick="setUnit('mm')">mm</button>
+        <button class="unit-btn on" id="uIN" onclick="setUnit('in')">inch</button>
+      </div>
+    </div>
+    <div class="inp-wrap">
+      <input id="diam" class="diam-inp" type="number" inputmode="decimal"
+             placeholder="예: 47" oninput="onDiam()" />
+      <span class="inp-unit" id="uLbl">in</span>
+    </div>
+    <div class="range-hint" id="hint">적용 범위: <b>6" ~ 100" (152 ~ 2,540 mm)</b></div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card">
+    <div class="card-title"><span class="step">3</span> 재질</div>
+    <div class="mat-grid">
+      <button class="mat-btn" id="mCS" onclick="setMat('CS')">
+        <div class="mat-icon">⚙️</div>
+        <div class="mat-name">Carbon Steel</div>
+        <div class="mat-desc">탄소강 · 저합금강<br>SA-516, SA-387 등</div>
+      </button>
+      <button class="mat-btn" id="mAL" onclick="setMat('AL')">
+        <div class="mat-icon">🔩</div>
+        <div class="mat-name">Alloy *</div>
+        <div class="mat-desc">고합금 · SS · Al<br>Cu · Ni · Ti 등</div>
+      </button>
+    </div>
+    <div style="font-size:10px;color:#888;margin-top:8px;line-height:1.5">
+      * 6", 8" 구경은 Schedule 5S 적용 가능 (각주)
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultArea">
+    <div class="empty">
+      <div class="ico">📐</div>
+      <p>Class, 내경, 재질을 선택하면<br>최소 두께가 표시됩니다.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>TEMA 10th Edition (2019)</strong><br>
+  Table <strong>R-3.1.3</strong> (Class R) &amp; Table <strong>CB-3.1.3</strong> (Class C · B)<br>
+  ※ 부식 여유(Corrosion Allowance) 미포함 최소 두께<br>
+  ※ Clad shell의 공칭 두께는 탄소강 기준 동일 적용
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  TABLE DATA (TEMA 10th Ed. 2019)
+// ═══════════════════════════════════════
+
+// Each row: { minIn, maxIn, labelIn, labelMM, csType, csVal, csValMM, alVal, alValMM }
+// csType: 'pipe' → Schedule string  |  'plate' → fraction string + mm
+
+const R_TABLE = [
+  { minIn:6,  maxIn:6,   labelIn:'6"',       labelMM:'152 mm',       csType:'pipe',  csVal:'SCH. 40',  csValMM:null,   alVal:'1/8"',  alValMM:'(3.2)' },
+  { minIn:8,  maxIn:12,  labelIn:'8 – 12"',  labelMM:'203 – 305 mm', csType:'pipe',  csVal:'SCH. 30',  csValMM:null,   alVal:'1/8"',  alValMM:'(3.2)' },
+  { minIn:13, maxIn:29,  labelIn:'13 – 29"', labelMM:'330 – 737 mm', csType:'both',  csVal:'SCH. STD', csValMM:'3/8" (9.5)', alVal:'3/16"', alValMM:'(4.8)' },
+  { minIn:30, maxIn:39,  labelIn:'30 – 39"', labelMM:'762 – 991 mm', csType:'plate', csVal:'7/16"',    csValMM:'(11.1)', alVal:'1/4"',  alValMM:'(6.4)' },
+  { minIn:40, maxIn:60,  labelIn:'40 – 60"', labelMM:'1,016 – 1,524 mm', csType:'plate', csVal:'1/2"', csValMM:'(12.7)', alVal:'5/16"', alValMM:'(7.9)' },
+  { minIn:61, maxIn:80,  labelIn:'61 – 80"', labelMM:'1,549 – 2,032 mm', csType:'plate', csVal:'1/2"', csValMM:'(12.7)', alVal:'5/16"', alValMM:'(7.9)' },
+  { minIn:81, maxIn:100, labelIn:'81 – 100"',labelMM:'2,057 – 2,540 mm', csType:'plate', csVal:'1/2"', csValMM:'(12.7)', alVal:'3/8"',  alValMM:'(9.5)' },
+];
+
+const CB_TABLE = [
+  { minIn:6,  maxIn:6,   labelIn:'6"',       labelMM:'152 mm',       csType:'pipe',  csVal:'SCH. 40',  csValMM:null,   alVal:'1/8"',  alValMM:'(3.2)' },
+  { minIn:8,  maxIn:12,  labelIn:'8 – 12"',  labelMM:'203 – 305 mm', csType:'pipe',  csVal:'SCH. 30',  csValMM:null,   alVal:'1/8"',  alValMM:'(3.2)' },
+  { minIn:13, maxIn:23,  labelIn:'13 – 23"', labelMM:'330 – 584 mm', csType:'both',  csVal:'SCH. 20',  csValMM:'5/16" (7.9)', alVal:'1/8"',  alValMM:'(3.2)' },
+  { minIn:24, maxIn:29,  labelIn:'24 – 29"', labelMM:'610 – 737 mm', csType:'plate', csVal:'5/16"',    csValMM:'(7.9)', alVal:'3/16"', alValMM:'(4.8)' },
+  { minIn:30, maxIn:39,  labelIn:'30 – 39"', labelMM:'762 – 991 mm', csType:'plate', csVal:'3/8"',     csValMM:'(9.5)', alVal:'1/4"',  alValMM:'(6.4)' },
+  { minIn:40, maxIn:60,  labelIn:'40 – 60"', labelMM:'1,016 – 1,524 mm', csType:'plate', csVal:'7/16"', csValMM:'(11.1)', alVal:'1/4"', alValMM:'(6.4)' },
+  { minIn:61, maxIn:80,  labelIn:'61 – 80"', labelMM:'1,549 – 2,032 mm', csType:'plate', csVal:'1/2"', csValMM:'(12.7)', alVal:'5/16"', alValMM:'(7.9)' },
+  { minIn:81, maxIn:100, labelIn:'81 – 100"',labelMM:'2,057 – 2,540 mm', csType:'plate', csVal:'1/2"', csValMM:'(12.7)', alVal:'3/8"',  alValMM:'(9.5)' },
+];
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const S = { cls: null, unit: 'in', diamRaw: '', mat: null };
+
+function getTable() { return S.cls === 'R' ? R_TABLE : CB_TABLE; }
+// CB covers both Class C and Class B (same table)
+function diamIn() {
+  const v = parseFloat(S.diamRaw);
+  if (isNaN(v) || S.diamRaw === '') return null;
+  return S.unit === 'mm' ? v / 25.4 : v;
+}
+function findRow(din) {
+  if (din === null) return null;
+  const tbl = getTable();
+  const exact = tbl.find(r => din >= r.minIn && din <= r.maxIn);
+  if (exact) return { ...exact, fallback: false };
+  // 해당 사이즈 없으면 상위 치수 적용
+  if (din >= 6 && din <= 100) {
+    const upper = tbl.find(r => r.minIn > din);
+    if (upper) return { ...upper, fallback: true, inputIn: din };
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════
+//  EVENTS
+// ═══════════════════════════════════════
+function setClass(c) {
+  S.cls = c;
+  ['R','CB'].forEach(x => document.getElementById('c'+x).classList.remove('on'));
+  document.getElementById('c'+c).classList.add('on');
+  render();
+}
+function setUnit(u) {
+  const v = parseFloat(S.diamRaw);
+  if (!isNaN(v) && S.diamRaw !== '') {
+    S.diamRaw = u === 'mm' && S.unit === 'in' ? (v*25.4).toFixed(0)
+               : u === 'in' && S.unit === 'mm' ? (v/25.4).toFixed(2) : S.diamRaw;
+    document.getElementById('diam').value = S.diamRaw;
+  }
+  S.unit = u;
+  document.getElementById('uIN').classList.toggle('on', u==='in');
+  document.getElementById('uMM').classList.toggle('on', u==='mm');
+  document.getElementById('uLbl').textContent = u==='in' ? 'in' : 'mm';
+  document.getElementById('diam').placeholder = u==='in' ? '예: 47' : '예: 1200';
+  render();
+}
+function onDiam() { S.diamRaw = document.getElementById('diam').value; render(); }
+function setMat(m) {
+  S.mat = m;
+  ['CS','AL'].forEach(x => document.getElementById('m'+x).classList.remove('on'));
+  document.getElementById('m'+m).classList.add('on');
+  render();
+}
+
+// ═══════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════
+function render() {
+  const din = diamIn();
+  const row = findRow(din);
+
+  // hint
+  const hEl = document.getElementById('hint');
+  if (din === null) {
+    hEl.innerHTML = '적용 범위: <b>6" ~ 100" (152 ~ 2,540 mm)</b>';
+  } else if (!row) {
+    hEl.innerHTML = '<span style="color:#dc2626">⚠️ 범위 초과 — 6"~100" (152~2,540 mm) 이내 입력</span>';
+  } else if (row.fallback) {
+    hEl.innerHTML = `<span style="color:#d97706">⚠️ 해당 인치 사이즈 없음 — 상위 치수 <b>${row.labelIn} (${row.labelMM})</b> 적용</span>`;
+  } else {
+    hEl.innerHTML = `해당 범위: <b>${row.labelIn} (${row.labelMM})</b>`;
+  }
+
+  const area = document.getElementById('resultArea');
+
+  // no selection
+  if (!S.cls || din === null || !S.mat) {
+    area.innerHTML = `<div class="empty"><div class="ico">📐</div><p>Class, 내경, 재질을 선택하면<br>최소 두께가 표시됩니다.</p></div>`;
+    return;
+  }
+  // out of range
+  if (!row) {
+    area.innerHTML = `<div class="warn"><b>⚠️ 적용 범위 초과</b>입력 내경이 TEMA 표(6"~100") 범위를 벗어납니다. 별도 검토가 필요합니다.</div>`;
+    return;
+  }
+
+  const tblKey = S.cls === 'R' ? 'R' : 'CB';
+  const clsLabel = S.cls === 'R' ? 'R' : 'C / B';
+  const isPipe = row.csType === 'pipe';
+  const isBoth = row.csType === 'both';
+
+  // Main result values
+  let mainVal, mainMM, subInfo;
+  if (S.mat === 'CS') {
+    if (isPipe) {
+      mainVal = row.csVal; mainMM = null;
+      subInfo = '파이프 최소 Schedule';
+    } else if (isBoth) {
+      mainVal = row.csVal; mainMM = row.csValMM;
+      subInfo = `파이프: ${row.csVal} / 플레이트: ${row.csValMM}`;
+    } else {
+      mainVal = row.csVal; mainMM = row.csValMM;
+      subInfo = '플레이트 최소 두께';
+    }
+  } else {
+    mainVal = row.alVal; mainMM = row.alValMM;
+    subInfo = '합금 재질 최소 두께';
+  }
+
+  const isSchedule = (S.mat === 'CS') && (isPipe || isBoth);
+  const dinMM = (din * 25.4).toFixed(0);
+
+  // Build full comparison table
+  const tbl = getTable();
+  const rows = tbl.map(r => {
+    const isHi = (din >= r.minIn && din <= r.maxIn);
+    const csDisp = r.csType === 'pipe' ? r.csVal
+                 : r.csType === 'both' ? `${r.csVal} / ${r.csValMM}`
+                 : `${r.csVal} ${r.csValMM}`;
+    const alDisp = `${r.alVal} ${r.alValMM}`;
+    const csActive = isHi && S.mat === 'CS';
+    const alActive = isHi && S.mat === 'AL';
+    return `<tr class="${isHi ? 'hi' : ''}">
+      <td>${r.labelIn}<br><span style="font-size:9px;color:#888">${r.labelMM}</span></td>
+      <td class="${csActive ? 'res-col' : ''}">${csDisp}</td>
+      <td class="${alActive ? 'res-col' : ''}">${alDisp}</td>
+    </tr>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="res-header">✅ 최소 두께 (Minimum Thickness)</div>
+      ${isSchedule
+        ? `<div class="res-sch">${mainVal}</div>
+           <div style="font-size:13px;color:var(--green);opacity:.75;margin-top:4px">${subInfo}</div>`
+        : `<div class="res-big">${mainVal}</div>
+           <div class="res-mm">${mainMM || ''}</div>`
+      }
+      <hr class="res-divider" />
+      <div class="res-row"><span>TEMA Class</span><b>Class ${clsLabel} (Table ${tblKey}-3.1.3)</b></div>
+      <div class="res-row"><span>Shell 내경 입력값</span><b>${din.toFixed(S.unit==='in'?3:1)}"  (${dinMM} mm)</b></div>
+      <div class="res-row"><span>적용 직경 범위</span><b>${row.labelIn}${row.fallback ? ' (상위 치수 적용)' : ''}</b></div>
+      <div class="res-row"><span>재질 구분</span><b>${S.mat === 'CS' ? 'Carbon Steel' : 'Alloy *'}</b></div>
+      ${row.fallback ? '<div style="background:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:11px;color:#92400e;">⚠️ 입력 내경(' + din.toFixed(1) + '\\")에 해당하는 표준 인치 사이즈가 없어 상위 치수(' + row.labelIn + ') 기준의 최소 두께를 적용합니다.</div>' : ''}
+    </div>
+
+    <div class="warn">
+      <b>⚠️ 주의</b>
+      본 두께는 <strong>최소 두께</strong>이며 부식 여유(Corrosion Allowance)가 포함되지 않습니다.
+      최종 두께 = 압력 설계 두께 + CA (단, 최솟값 이상이어야 함).
+      클래드 쉘의 공칭 두께는 탄소강과 동일하게 적용합니다.
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px">📋 전체 표 — Table ${tblKey}-3.1.3 (Class ${clsLabel})</div>
+      <div class="tbl-wrap">
+        <table class="tema-tbl">
+          <thead>
+            <tr>
+              <th>Nominal Shell<br>Diameter</th>
+              <th>Carbon Steel<br>(Pipe / Plate)</th>
+              <th>Alloy *</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div style="font-size:10px;color:#aaa;margin-top:8px;text-align:right">
+        * 6"(152mm) · 8"(203mm) : Schedule 5S 적용 가능<br>
+        TEMA 10th Edition (2019)
+      </div>
+    </div>
+  `;
+}
+</script>
+<footer style="background:#1e293b;color:#94a3b8;text-align:center;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;line-height:1.8;margin-top:32px;">
+  <div style="max-width:640px;margin:0 auto;">
+    <p style="color:#cbd5e1;font-weight:600;margin-bottom:4px;">Disclaimer</p>
+    <p>본 계산기는 학습 및 참고 목적으로 제작되었습니다.<br>
+    계산기의 사용으로 인해 발생하는 직접적·간접적 손해에 대해 책임을 지지 않습니다.<br>
+    실제 설계 시 반드시 공인된 전문 엔지니어의 검토를 받으시기 바랍니다.</p>
+    <p style="margin-top:12px;color:#64748b;">&copy; 2026 Marine. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASME Flange Dimension Table</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #2d3748; min-height: 100vh; }
+  header {
+    background: linear-gradient(135deg, #1a3a6b 0%, #2557a7 100%);
+    color: white; padding: 20px 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  header h1 { font-size: 1.7em; font-weight: 700; letter-spacing: 0.5px; }
+  header p { font-size: 0.85em; opacity: 0.85; margin-top: 4px; }
+  .main { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Filter Panel */
+  .filter-panel {
+    background: white; border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .filter-panel h2 { font-size: 1em; color: #4a5568; margin-bottom: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+  .filter-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+  .filter-item label { display: block; font-size: 0.78em; font-weight: 600; color: #718096; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-item select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid #e2e8f0;
+    border-radius: 8px; font-size: 0.92em; background: #f7fafc;
+    color: #2d3748; cursor: pointer; transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23718096' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 30px;
+  }
+  .filter-item select:focus { outline: none; border-color: #2557a7; box-shadow: 0 0 0 3px rgba(37,87,167,0.2); }
+  .btn-row { margin-top: 16px; display: flex; gap: 10px; }
+  .btn-search {
+    background: #2557a7; color: white; border: none;
+    padding: 10px 24px; border-radius: 8px; font-size: 0.92em;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-search:hover { background: #1a3a6b; }
+  .btn-reset {
+    background: #e2e8f0; color: #4a5568; border: none;
+    padding: 10px 20px; border-radius: 8px; font-size: 0.92em;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-reset:hover { background: #cbd5e0; }
+
+  /* Info Banner */
+  .info-banner {
+    background: #e8f0fe; border: 1px solid #c3d4f0;
+    border-radius: 8px; padding: 10px 16px; margin-bottom: 16px;
+    font-size: 0.84em; color: #1a3a6b; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Results */
+  .result-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .result-count { font-size: 0.9em; color: #718096; font-weight: 500; }
+  .table-wrapper {
+    background: white; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    overflow: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+  thead { background: #2557a7; color: white; }
+  thead th {
+    padding: 12px 14px; text-align: center;
+    font-weight: 600; white-space: nowrap;
+    font-size: 0.85em; letter-spacing: 0.3px;
+  }
+  thead th.left { text-align: left; }
+  thead .sub-header { background: #1a3a6b; }
+  thead .sub-header th { font-size: 0.78em; padding: 6px 14px; }
+  tbody tr { border-bottom: 1px solid #e2e8f0; }
+  tbody tr:hover { background: #e8f0fe; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 10px 14px; text-align: center; white-space: nowrap; }
+  td.left { text-align: left; }
+  td.nps { font-weight: 700; color: #2557a7; }
+  td.bold { font-weight: 600; }
+  td.inch { color: #c05621; font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 0.78em; font-weight: 700;
+  }
+  .badge-150 { background: #e6fffa; color: #285e61; }
+  .badge-300 { background: #e8f0fe; color: #1a3a6b; }
+  .badge-400 { background: #f0fff4; color: #276749; }
+  .badge-600 { background: #fff5f5; color: #9b2c2c; }
+  .badge-900 { background: #faf5ff; color: #553c9a; }
+  .badge-1500 { background: #fffaf0; color: #7b341e; }
+  .badge-2500 { background: #fff5f5; color: #742a2a; }
+  .no-result {
+    text-align: center; padding: 60px 20px; color: #a0aec0;
+  }
+  .no-result .icon { font-size: 3em; margin-bottom: 12px; }
+  .no-result p { font-size: 1em; }
+  .dim-label { font-size: 0.75em; color: rgba(255,255,255,0.75); display: block; margin-top: 1px; }
+  .group-header td {
+    background: #edf2f7; font-weight: 700; color: #4a5568;
+    font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 7px 14px;
+  }
+  footer {
+    text-align: center; padding: 20px; color: #a0aec0; font-size: 0.8em; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<nav style="background:#1e293b;display:flex;flex-wrap:wrap;gap:0;padding:0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:sticky;top:0;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3);">
+  <a href="ASME_UG27_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">1. ASME UG-27 Shell &amp; Head 두께</a>
+  <a href="ASME%20B31.1_Pipe_Thickness_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">2. ASME B31.1 배관 두께</a>
+  <a href="ASME%20B16.5_Flange_Dimensions.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;border-bottom:2px solid #3b82f6;white-space:nowrap;">3. ASME B16.5 플랜지 치수표</a>
+  <a href="TEMA_Shell_Min_Thickness_Check.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">4. TEMA Shell 최소 두께</a>
+  <a href="tube_expansion_calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">5. 튜브 확관율</a>
+</nav>
+
+<header>
+  <h1>⚙️ ASME Flange Dimension Table</h1>
+  <p>ASME B16.5 / B16.47 Series A(MSS SP-44) / B16.47 Series B(API 605) — 치수단위: mm (볼트 규격: inch)</p>
+</header>
+
+<div class="main">
+  <div class="filter-panel">
+    <h2>🔍 검색 조건</h2>
+    <div class="filter-grid">
+      <div class="filter-item">
+        <label>규격 (Standard)</label>
+        <select id="fStd">
+          <option value="">전체</option>
+          <option value="B16.5">ASME B16.5</option>
+          <option value="B16.47A">ASME B16.47 Series A</option>
+          <option value="B16.47B">ASME B16.47 Series B</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>압력 등급 (Class)</label>
+        <select id="fClass">
+          <option value="">전체</option>
+          <option value="150">Class 150</option>
+          <option value="300">Class 300</option>
+          <option value="400">Class 400</option>
+          <option value="600">Class 600</option>
+          <option value="900">Class 900</option>
+          <option value="1500">Class 1500</option>
+          <option value="2500">Class 2500</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>타입 (Type)</label>
+        <select id="fType">
+          <option value="">전체</option>
+          <option value="WN">WN (Weld Neck)</option>
+          <option value="SO" selected>SO (Slip-On)</option>
+          <option value="BL">BL (Blind)</option>
+          <option value="SW">SW (Socket Weld)</option>
+          <option value="TH">TH (Threaded)</option>
+          <option value="LJ">LJ (Lap Joint)</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>호칭경 (NPS)</label>
+        <select id="fNps">
+          <option value="">전체</option>
+          <option value="1/2">1/2"</option>
+          <option value="3/4">3/4"</option>
+          <option value="1">1"</option>
+          <option value="1-1/4">1-1/4"</option>
+          <option value="1-1/2">1-1/2"</option>
+          <option value="2">2"</option>
+          <option value="2-1/2">2-1/2"</option>
+          <option value="3">3"</option>
+          <option value="3-1/2">3-1/2"</option>
+          <option value="4">4"</option>
+          <option value="5">5"</option>
+          <option value="6">6"</option>
+          <option value="8">8"</option>
+          <option value="10">10"</option>
+          <option value="12">12"</option>
+          <option value="14">14"</option>
+          <option value="16">16"</option>
+          <option value="18">18"</option>
+          <option value="20">20"</option>
+          <option value="24">24"</option>
+          <option value="26">26"</option>
+          <option value="28">28"</option>
+          <option value="30">30"</option>
+          <option value="32">32"</option>
+          <option value="34">34"</option>
+          <option value="36">36"</option>
+          <option value="40">40"</option>
+          <option value="42">42"</option>
+          <option value="48">48"</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>스케줄 (Schedule)</label>
+        <select id="fSch">
+          <option value="">전체 / 해당없음</option>
+          <option value="SCH 10S">SCH 10S</option>
+          <option value="SCH 20">SCH 20</option>
+          <option value="SCH 30">SCH 30</option>
+          <option value="SCH 40">SCH 40 (STD)</option>
+          <option value="SCH 60">SCH 60</option>
+          <option value="SCH 80">SCH 80 (XS)</option>
+          <option value="SCH 100">SCH 100</option>
+          <option value="SCH 120">SCH 120</option>
+          <option value="SCH 140">SCH 140</option>
+          <option value="SCH 160">SCH 160</option>
+          <option value="XXS">XXS</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-search" onclick="doSearch()">🔍 검색</button>
+      <button class="btn-reset" onclick="doReset()">↺ 초기화</button>
+    </div>
+  </div>
+
+  <div class="info-banner">
+    ℹ️ <span>볼트 규격은 <strong>인치(inch)</strong> 단위, 나머지 모든 치수는 <strong>밀리미터(mm)</strong> 단위입니다. WN 타입의 내경(Bore)은 선택한 스케줄에 따라 표시됩니다.</span>
+  </div>
+
+  <div class="result-header">
+    <span class="result-count" id="resultCount">조건을 선택하고 검색하세요.</span>
+  </div>
+
+  <div class="table-wrapper">
+    <div id="tableContainer">
+      <div class="no-result">
+        <div class="icon">📐</div>
+        <p>규격, 등급, 타입, 사이즈를 선택하고 검색 버튼을 눌러주세요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>ASME B16.5 / B16.47 Flange Dimension Reference App — 참고용 데이터입니다. 설계 적용 시 반드시 공식 규격서를 확인하세요.</footer>
+
+<script>
+// ============================================================
+// PIPE BORE DATA (mm) - OD and Wall Thickness by NPS & Schedule
+// ============================================================
+const pipeBore = {
+  "1/2":   { od: 21.3,  "SCH 10S": 17.1, "SCH 40": 15.8, "SCH 80": 13.9, "SCH 160": 11.8, "XXS": 6.4 },
+  "3/4":   { od: 26.7,  "SCH 10S": 22.1, "SCH 40": 20.9, "SCH 80": 18.8, "SCH 160": 15.6, "XXS": 11.1 },
+  "1":     { od: 33.4,  "SCH 10S": 27.9, "SCH 40": 26.6, "SCH 80": 24.3, "SCH 160": 20.7, "XXS": 15.2 },
+  "1-1/4": { od: 42.2,  "SCH 10S": 36.6, "SCH 40": 35.1, "SCH 80": 32.5, "SCH 160": 27.9, "XXS": 22.1 },
+  "1-1/2": { od: 48.3,  "SCH 10S": 42.8, "SCH 40": 40.9, "SCH 80": 38.1, "SCH 160": 32.5, "XXS": 25.4 },
+  "2":     { od: 60.3,  "SCH 10S": 54.8, "SCH 40": 52.5, "SCH 80": 49.2, "SCH 160": 42.8, "XXS": 34.9 },
+  "2-1/2": { od: 73.0,  "SCH 10S": 66.9, "SCH 40": 62.7, "SCH 80": 59.0, "SCH 160": 49.2, "XXS": 38.9 },
+  "3":     { od: 88.9,  "SCH 10S": 82.8, "SCH 40": 77.9, "SCH 80": 73.7, "SCH 160": 63.5, "XXS": 49.2 },
+  "3-1/2": { od: 101.6, "SCH 10S": 95.5, "SCH 40": 90.1, "SCH 80": 85.4 },
+  "4":     { od: 114.3, "SCH 10S": 108.2, "SCH 40": 102.3, "SCH 80": 97.2, "SCH 160": 85.4, "XXS": 66.6 },
+  "5":     { od: 141.3, "SCH 10S": 135.1, "SCH 40": 128.2, "SCH 80": 122.2, "SCH 160": 106.4, "XXS": 88.9 },
+  "6":     { od: 168.3, "SCH 10S": 162.1, "SCH 40": 154.1, "SCH 80": 146.3, "SCH 160": 131.8, "XXS": 108.0 },
+  "8":     { od: 219.1, "SCH 10S": 211.6, "SCH 20": 209.6, "SCH 30": 206.4, "SCH 40": 202.7, "SCH 60": 198.4, "SCH 80": 193.7, "SCH 100": 188.9, "SCH 120": 182.6, "SCH 140": 177.8, "SCH 160": 173.1, "XXS": 152.5 },
+  "10":    { od: 273.0, "SCH 10S": 264.7, "SCH 20": 260.4, "SCH 30": 257.0, "SCH 40": 254.5, "SCH 60": 247.7, "SCH 80": 242.9, "SCH 100": 236.5, "SCH 120": 228.6, "SCH 140": 222.2, "SCH 160": 212.7 },
+  "12":    { od: 323.9, "SCH 10S": 315.0, "SCH 20": 311.2, "SCH 30": 307.1, "SCH 40": 304.8, "SCH 60": 295.3, "SCH 80": 288.9, "SCH 100": 279.4, "SCH 120": 269.9, "SCH 140": 263.5, "SCH 160": 257.2 },
+  "14":    { od: 355.6, "SCH 10": 342.9, "SCH 20": 339.8, "SCH 30": 336.6, "SCH 40": 333.4, "SCH 60": 323.9, "SCH 80": 311.2, "SCH 100": 298.5, "SCH 120": 285.8, "SCH 140": 277.4, "SCH 160": 269.9 },
+  "16":    { od: 406.4, "SCH 10": 393.8, "SCH 20": 390.6, "SCH 30": 387.4, "SCH 40": 381.0, "SCH 60": 368.3, "SCH 80": 355.6, "SCH 100": 342.9, "SCH 120": 333.4, "SCH 140": 323.9, "SCH 160": 314.4 },
+  "18":    { od: 457.2, "SCH 10": 444.5, "SCH 20": 441.3, "SCH 30": 438.2, "SCH 40": 431.8, "SCH 60": 415.9, "SCH 80": 400.1, "SCH 100": 387.4, "SCH 120": 374.6, "SCH 140": 358.8, "SCH 160": 349.2 },
+  "20":    { od: 508.0, "SCH 10": 495.3, "SCH 20": 492.1, "SCH 30": 488.9, "SCH 40": 482.6, "SCH 60": 466.8, "SCH 80": 449.2, "SCH 100": 431.8, "SCH 120": 419.1, "SCH 140": 400.1, "SCH 160": 387.4 },
+  "24":    { od: 609.6, "SCH 10": 597.0, "SCH 20": 590.6, "SCH 30": 581.1, "SCH 40": 570.0, "SCH 60": 546.1, "SCH 80": 523.9, "SCH 100": 501.6, "SCH 120": 482.6, "SCH 140": 463.6, "SCH 160": 447.7 },
+  "26":    { od: 660.4, "SCH 10": 647.7, "SCH 20": 641.4, "SCH 40": 619.1 },
+  "28":    { od: 711.2, "SCH 10": 698.5, "SCH 20": 692.2, "SCH 30": 685.8, "SCH 40": 673.2 },
+  "30":    { od: 762.0, "SCH 10": 749.3, "SCH 20": 743.0, "SCH 30": 736.6, "SCH 40": 723.9 },
+  "32":    { od: 812.8, "SCH 10": 800.1, "SCH 20": 793.8, "SCH 30": 787.4, "SCH 40": 774.7 },
+  "34":    { od: 863.6, "SCH 10": 850.9, "SCH 20": 844.6, "SCH 30": 838.2, "SCH 40": 822.9 },
+  "36":    { od: 914.4, "SCH 10": 901.7, "SCH 20": 895.4, "SCH 30": 889.0, "SCH 40": 873.8 },
+  "40":    { od: 1016.0, "SCH 10": 1003.3, "SCH 20": 990.6, "SCH 40": 977.9 },
+  "42":    { od: 1066.8, "SCH 10": 1054.1, "SCH 20": 1041.4, "SCH 40": 1028.8 },
+  "48":    { od: 1219.2, "SCH 10": 1206.5, "SCH 20": 1193.8, "SCH 40": 1168.4 },
+};
+
+// ============================================================
+// ASME B16.5 DATA
+// Fields: od=OD, bc=BoltCircle, n=NumBolts, bh=BoltHoleDia,
+//         bs=BoltSize(inch), rf=RaisedFaceOD, ff=FlatFaceOD
+//         t={BL,WN,SO,SW,TH,LJ} thickness (mm)
+//         hubOD=Hub base OD, hubLen=Hub length (WN)
+// ============================================================
+const b165 = {
+  "150": {
+    "1/2":   { od:88.9,  bc:60.3,  n:4,  bh:15.9, bs:'1/2"',  rf:34.9,  ff:88.9,  t:{BL:11.2, WN:9.7,  SO:11.2, SW:14.2, TH:11.2, LJ:9.7},  hubOD:35.1, hubLen:30.2 },
+    "3/4":   { od:98.6,  bc:69.9,  n:4,  bh:15.9, bs:'1/2"',  rf:42.9,  ff:98.6,  t:{BL:12.7, WN:11.2, SO:12.7, SW:15.7, TH:12.7, LJ:11.2}, hubOD:43.2, hubLen:35.1 },
+    "1":     { od:108.0, bc:79.4,  n:4,  bh:15.9, bs:'1/2"',  rf:50.8,  ff:108.0, t:{BL:14.2, WN:12.7, SO:14.2, SW:17.5, TH:14.2, LJ:12.7}, hubOD:50.8, hubLen:38.1 },
+    "1-1/4": { od:117.3, bc:88.9,  n:4,  bh:15.9, bs:'1/2"',  rf:63.5,  ff:117.3, t:{BL:15.7, WN:14.2, SO:15.7, SW:19.1, TH:15.7, LJ:14.2}, hubOD:63.5, hubLen:41.1 },
+    "1-1/2": { od:127.0, bc:98.6,  n:4,  bh:15.9, bs:'1/2"',  rf:73.0,  ff:127.0, t:{BL:17.5, WN:15.7, SO:17.5, SW:20.6, TH:17.5, LJ:15.7}, hubOD:73.2, hubLen:44.5 },
+    "2":     { od:152.4, bc:120.7, n:4,  bh:19.1, bs:'5/8"',  rf:91.9,  ff:152.4, t:{BL:19.1, WN:17.5, SO:19.1, SW:22.4, TH:19.1, LJ:17.5}, hubOD:92.1, hubLen:50.8 },
+    "2-1/2": { od:177.8, bc:139.7, n:4,  bh:19.1, bs:'5/8"',  rf:104.8, ff:177.8, t:{BL:22.4, WN:20.6, SO:22.4, SW:25.4, TH:22.4, LJ:20.6}, hubOD:105.2,hubLen:55.6 },
+    "3":     { od:190.5, bc:152.4, n:4,  bh:19.1, bs:'5/8"',  rf:127.0, ff:190.5, t:{BL:23.9, WN:22.4, SO:23.9, SW:28.4, TH:23.9, LJ:22.4}, hubOD:127.3,hubLen:58.7 },
+    "3-1/2": { od:215.9, bc:177.8, n:8,  bh:19.1, bs:'5/8"',  rf:149.4, ff:215.9, t:{BL:23.9, WN:22.4, SO:23.9, SW:28.4, TH:23.9, LJ:22.4}, hubOD:149.7,hubLen:61.9 },
+    "4":     { od:228.6, bc:190.5, n:8,  bh:19.1, bs:'5/8"',  rf:157.2, ff:228.6, t:{BL:23.9, WN:22.4, SO:23.9, SW:28.4, TH:23.9, LJ:22.4}, hubOD:157.5,hubLen:63.5 },
+    "5":     { od:254.0, bc:215.9, n:8,  bh:22.4, bs:'3/4"',  rf:185.7, ff:254.0, t:{BL:25.4, WN:23.9, SO:25.4, SW:31.8, TH:25.4, LJ:23.9}, hubOD:186.0,hubLen:69.9 },
+    "6":     { od:279.4, bc:241.3, n:8,  bh:22.4, bs:'3/4"',  rf:215.9, ff:279.4, t:{BL:25.4, WN:23.9, SO:25.4, SW:31.8, TH:25.4, LJ:23.9}, hubOD:216.3,hubLen:73.2 },
+    "8":     { od:342.9, bc:298.5, n:8,  bh:22.4, bs:'3/4"',  rf:269.9, ff:342.9, t:{BL:28.6, WN:27.0, SO:28.6, SW:34.9, TH:28.6, LJ:27.0}, hubOD:270.3,hubLen:82.6 },
+    "10":    { od:406.4, bc:362.0, n:12, bh:25.4, bs:'7/8"',  rf:323.9, ff:406.4, t:{BL:30.2, WN:28.6, SO:30.2, SW:36.6, TH:30.2, LJ:28.6}, hubOD:324.5,hubLen:88.9 },
+    "12":    { od:482.6, bc:431.8, n:12, bh:25.4, bs:'7/8"',  rf:381.0, ff:482.6, t:{BL:31.8, WN:30.2, SO:31.8, SW:38.1, TH:31.8, LJ:30.2}, hubOD:381.5,hubLen:95.3 },
+    "14":    { od:533.4, bc:476.3, n:12, bh:28.6, bs:'1"',    rf:412.8, ff:533.4, t:{BL:35.1, WN:33.5, SO:35.1, SW:null,  TH:null,  LJ:33.5}, hubOD:413.4,hubLen:101.6 },
+    "16":    { od:596.9, bc:539.8, n:16, bh:28.6, bs:'1"',    rf:469.9, ff:596.9, t:{BL:36.6, WN:34.9, SO:36.6, SW:null,  TH:null,  LJ:34.9}, hubOD:470.5,hubLen:104.8 },
+    "18":    { od:635.0, bc:577.9, n:16, bh:31.8, bs:'1-1/8"',rf:533.4, ff:635.0, t:{BL:39.7, WN:38.1, SO:39.7, SW:null,  TH:null,  LJ:38.1}, hubOD:534.0,hubLen:111.1 },
+    "20":    { od:698.5, bc:635.0, n:20, bh:31.8, bs:'1-1/8"',rf:584.2, ff:698.5, t:{BL:42.9, WN:41.4, SO:42.9, SW:null,  TH:null,  LJ:41.4}, hubOD:584.8,hubLen:117.5 },
+    "24":    { od:812.8, bc:749.3, n:20, bh:35.1, bs:'1-1/4"',rf:692.2, ff:812.8, t:{BL:47.8, WN:46.2, SO:47.8, SW:null,  TH:null,  LJ:46.2}, hubOD:692.9,hubLen:127.0 },
+  },
+  "300": {
+    "1/2":   { od:95.2,  bc:66.7,  n:4,  bh:15.9, bs:'1/2"',  rf:34.9,  ff:95.2,  t:{BL:14.2, WN:12.7, SO:14.2, SW:17.5, TH:14.2, LJ:12.7}, hubOD:35.1, hubLen:35.1 },
+    "3/4":   { od:117.3, bc:82.6,  n:4,  bh:19.1, bs:'5/8"',  rf:42.9,  ff:117.3, t:{BL:15.7, WN:14.2, SO:15.7, SW:19.1, TH:15.7, LJ:14.2}, hubOD:43.2, hubLen:38.1 },
+    "1":     { od:123.8, bc:88.9,  n:4,  bh:19.1, bs:'5/8"',  rf:50.8,  ff:123.8, t:{BL:17.5, WN:15.7, SO:17.5, SW:20.6, TH:17.5, LJ:15.7}, hubOD:50.8, hubLen:41.1 },
+    "1-1/4": { od:133.4, bc:98.6,  n:4,  bh:19.1, bs:'5/8"',  rf:63.5,  ff:133.4, t:{BL:20.6, WN:19.1, SO:20.6, SW:23.9, TH:20.6, LJ:19.1}, hubOD:63.5, hubLen:44.5 },
+    "1-1/2": { od:155.6, bc:114.3, n:4,  bh:22.4, bs:'3/4"',  rf:73.0,  ff:155.6, t:{BL:22.4, WN:20.6, SO:22.4, SW:25.4, TH:22.4, LJ:20.6}, hubOD:73.2, hubLen:47.8 },
+    "2":     { od:165.1, bc:127.0, n:8,  bh:19.1, bs:'5/8"',  rf:91.9,  ff:165.1, t:{BL:25.4, WN:23.9, SO:25.4, SW:28.6, TH:25.4, LJ:23.9}, hubOD:92.1, hubLen:55.6 },
+    "2-1/2": { od:190.5, bc:149.2, n:8,  bh:22.4, bs:'3/4"',  rf:104.8, ff:190.5, t:{BL:28.6, WN:27.0, SO:28.6, SW:31.8, TH:28.6, LJ:27.0}, hubOD:105.2,hubLen:60.3 },
+    "3":     { od:209.5, bc:168.3, n:8,  bh:22.4, bs:'3/4"',  rf:127.0, ff:209.5, t:{BL:31.8, WN:30.2, SO:31.8, SW:36.6, TH:31.8, LJ:30.2}, hubOD:127.3,hubLen:66.7 },
+    "3-1/2": { od:228.6, bc:184.2, n:8,  bh:22.4, bs:'3/4"',  rf:149.4, ff:228.6, t:{BL:31.8, WN:30.2, SO:31.8, SW:36.6, TH:31.8, LJ:30.2}, hubOD:149.7,hubLen:69.9 },
+    "4":     { od:254.0, bc:200.2, n:8,  bh:22.4, bs:'3/4"',  rf:157.2, ff:254.0, t:{BL:35.1, WN:33.5, SO:35.1, SW:38.1, TH:35.1, LJ:33.5}, hubOD:157.5,hubLen:73.2 },
+    "5":     { od:279.4, bc:235.0, n:8,  bh:22.4, bs:'3/4"',  rf:185.7, ff:279.4, t:{BL:38.1, WN:36.6, SO:38.1, SW:41.4, TH:38.1, LJ:36.6}, hubOD:186.0,hubLen:79.4 },
+    "6":     { od:317.5, bc:269.9, n:12, bh:22.4, bs:'3/4"',  rf:215.9, ff:317.5, t:{BL:41.4, WN:39.7, SO:41.4, SW:44.5, TH:41.4, LJ:39.7}, hubOD:216.3,hubLen:85.9 },
+    "8":     { od:381.0, bc:330.2, n:12, bh:25.4, bs:'7/8"',  rf:269.9, ff:381.0, t:{BL:47.8, WN:46.2, SO:47.8, SW:50.8, TH:47.8, LJ:46.2}, hubOD:270.3,hubLen:98.4 },
+    "10":    { od:444.5, bc:387.4, n:16, bh:28.6, bs:'1"',    rf:323.9, ff:444.5, t:{BL:54.0, WN:52.3, SO:54.0, SW:57.2, TH:54.0, LJ:52.3}, hubOD:324.5,hubLen:111.1 },
+    "12":    { od:520.7, bc:450.9, n:16, bh:31.8, bs:'1-1/8"',rf:381.0, ff:520.7, t:{BL:57.2, WN:55.6, SO:57.2, SW:60.3, TH:57.2, LJ:55.6}, hubOD:381.5,hubLen:117.5 },
+    "14":    { od:584.2, bc:514.4, n:20, bh:31.8, bs:'1-1/8"',rf:412.8, ff:584.2, t:{BL:60.3, WN:58.7, SO:60.3, SW:null,  TH:null,  LJ:58.7}, hubOD:413.4,hubLen:123.8 },
+    "16":    { od:647.7, bc:571.5, n:20, bh:35.1, bs:'1-1/4"',rf:469.9, ff:647.7, t:{BL:66.5, WN:65.0, SO:66.5, SW:null,  TH:null,  LJ:65.0}, hubOD:470.5,hubLen:130.2 },
+    "18":    { od:711.2, bc:628.7, n:24, bh:35.1, bs:'1-1/4"',rf:533.4, ff:711.2, t:{BL:69.9, WN:68.3, SO:69.9, SW:null,  TH:null,  LJ:68.3}, hubOD:534.0,hubLen:139.7 },
+    "20":    { od:774.7, bc:685.8, n:24, bh:35.1, bs:'1-1/4"',rf:584.2, ff:774.7, t:{BL:76.2, WN:74.6, SO:76.2, SW:null,  TH:null,  LJ:74.6}, hubOD:584.8,hubLen:149.2 },
+    "24":    { od:914.4, bc:812.8, n:24, bh:41.3, bs:'1-1/2"',rf:692.2, ff:914.4, t:{BL:88.9, WN:87.4, SO:88.9, SW:null,  TH:null,  LJ:87.4}, hubOD:692.9,hubLen:165.1 },
+  },
+  "400": {
+    "1/2":   { od:95.2,  bc:66.7,  n:4,  bh:15.9, bs:'1/2"',  rf:34.9,  ff:95.2,  t:{BL:15.7, WN:14.2, SO:15.7, SW:19.1, TH:15.7, LJ:14.2}, hubOD:35.1, hubLen:38.1 },
+    "3/4":   { od:117.3, bc:82.6,  n:4,  bh:19.1, bs:'5/8"',  rf:42.9,  ff:117.3, t:{BL:17.5, WN:15.7, SO:17.5, SW:20.6, TH:17.5, LJ:15.7}, hubOD:43.2, hubLen:41.1 },
+    "1":     { od:123.8, bc:88.9,  n:4,  bh:19.1, bs:'5/8"',  rf:50.8,  ff:123.8, t:{BL:19.1, WN:17.5, SO:19.1, SW:22.4, TH:19.1, LJ:17.5}, hubOD:50.8, hubLen:44.5 },
+    "1-1/4": { od:133.4, bc:98.6,  n:4,  bh:19.1, bs:'5/8"',  rf:63.5,  ff:133.4, t:{BL:22.4, WN:20.6, SO:22.4, SW:25.4, TH:22.4, LJ:20.6}, hubOD:63.5, hubLen:47.8 },
+    "1-1/2": { od:155.6, bc:114.3, n:4,  bh:22.4, bs:'3/4"',  rf:73.0,  ff:155.6, t:{BL:25.4, WN:23.9, SO:25.4, SW:28.6, TH:25.4, LJ:23.9}, hubOD:73.2, hubLen:52.3 },
+    "2":     { od:165.1, bc:127.0, n:8,  bh:19.1, bs:'5/8"',  rf:91.9,  ff:165.1, t:{BL:28.6, WN:27.0, SO:28.6, SW:31.8, TH:28.6, LJ:27.0}, hubOD:92.1, hubLen:58.7 },
+    "2-1/2": { od:190.5, bc:149.2, n:8,  bh:22.4, bs:'3/4"',  rf:104.8, ff:190.5, t:{BL:31.8, WN:30.2, SO:31.8, SW:34.9, TH:31.8, LJ:30.2}, hubOD:105.2,hubLen:63.5 },
+    "3":     { od:209.5, bc:168.3, n:8,  bh:22.4, bs:'3/4"',  rf:127.0, ff:209.5, t:{BL:34.9, WN:33.5, SO:34.9, SW:38.1, TH:34.9, LJ:33.5}, hubOD:127.3,hubLen:69.9 },
+    "4":     { od:254.0, bc:200.2, n:8,  bh:22.4, bs:'3/4"',  rf:157.2, ff:254.0, t:{BL:38.1, WN:36.6, SO:38.1, SW:41.4, TH:38.1, LJ:36.6}, hubOD:157.5,hubLen:76.2 },
+    "6":     { od:317.5, bc:269.9, n:12, bh:22.4, bs:'3/4"',  rf:215.9, ff:317.5, t:{BL:44.5, WN:42.9, SO:44.5, SW:47.8, TH:44.5, LJ:42.9}, hubOD:216.3,hubLen:88.9 },
+    "8":     { od:381.0, bc:330.2, n:12, bh:25.4, bs:'7/8"',  rf:269.9, ff:381.0, t:{BL:50.8, WN:49.2, SO:50.8, SW:54.0, TH:50.8, LJ:49.2}, hubOD:270.3,hubLen:101.6 },
+    "10":    { od:444.5, bc:387.4, n:16, bh:28.6, bs:'1"',    rf:323.9, ff:444.5, t:{BL:57.2, WN:55.6, SO:57.2, SW:60.3, TH:57.2, LJ:55.6}, hubOD:324.5,hubLen:114.3 },
+    "12":    { od:520.7, bc:450.9, n:16, bh:31.8, bs:'1-1/8"',rf:381.0, ff:520.7, t:{BL:60.3, WN:58.7, SO:60.3, SW:63.5, TH:60.3, LJ:58.7}, hubOD:381.5,hubLen:120.7 },
+    "14":    { od:584.2, bc:514.4, n:20, bh:31.8, bs:'1-1/8"',rf:412.8, ff:584.2, t:{BL:66.5, WN:65.0, SO:66.5, SW:null,  TH:null,  LJ:65.0}, hubOD:413.4,hubLen:127.0 },
+    "16":    { od:647.7, bc:571.5, n:20, bh:35.1, bs:'1-1/4"',rf:469.9, ff:647.7, t:{BL:73.0, WN:71.4, SO:73.0, SW:null,  TH:null,  LJ:71.4}, hubOD:470.5,hubLen:133.4 },
+    "18":    { od:711.2, bc:628.7, n:24, bh:35.1, bs:'1-1/4"',rf:533.4, ff:711.2, t:{BL:76.2, WN:74.6, SO:76.2, SW:null,  TH:null,  LJ:74.6}, hubOD:534.0,hubLen:142.9 },
+    "20":    { od:774.7, bc:685.8, n:24, bh:35.1, bs:'1-1/4"',rf:584.2, ff:774.7, t:{BL:82.6, WN:81.0, SO:82.6, SW:null,  TH:null,  LJ:81.0}, hubOD:584.8,hubLen:152.4 },
+    "24":    { od:914.4, bc:812.8, n:24, bh:41.3, bs:'1-1/2"',rf:692.2, ff:914.4, t:{BL:95.3, WN:93.7, SO:95.3, SW:null,  TH:null,  LJ:93.7}, hubOD:692.9,hubLen:168.3 },
+  },
+  "600": {
+    "1/2":   { od:95.2,  bc:66.7,  n:4,  bh:15.9, bs:'1/2"',  rf:34.9,  ff:95.2,  t:{BL:20.6, WN:19.1, SO:20.6, SW:23.9, TH:20.6, LJ:19.1}, hubOD:35.1, hubLen:44.5 },
+    "3/4":   { od:117.3, bc:82.6,  n:4,  bh:19.1, bs:'5/8"',  rf:42.9,  ff:117.3, t:{BL:22.4, WN:20.6, SO:22.4, SW:25.4, TH:22.4, LJ:20.6}, hubOD:43.2, hubLen:47.8 },
+    "1":     { od:123.8, bc:88.9,  n:4,  bh:19.1, bs:'5/8"',  rf:50.8,  ff:123.8, t:{BL:25.4, WN:23.9, SO:25.4, SW:28.6, TH:25.4, LJ:23.9}, hubOD:50.8, hubLen:52.3 },
+    "1-1/4": { od:133.4, bc:98.6,  n:4,  bh:19.1, bs:'5/8"',  rf:63.5,  ff:133.4, t:{BL:28.6, WN:27.0, SO:28.6, SW:31.8, TH:28.6, LJ:27.0}, hubOD:63.5, hubLen:55.6 },
+    "1-1/2": { od:155.6, bc:114.3, n:4,  bh:22.4, bs:'3/4"',  rf:73.0,  ff:155.6, t:{BL:31.8, WN:30.2, SO:31.8, SW:34.9, TH:31.8, LJ:30.2}, hubOD:73.2, hubLen:60.3 },
+    "2":     { od:165.1, bc:127.0, n:8,  bh:19.1, bs:'5/8"',  rf:91.9,  ff:165.1, t:{BL:38.1, WN:36.6, SO:38.1, SW:41.4, TH:38.1, LJ:36.6}, hubOD:92.1, hubLen:69.9 },
+    "2-1/2": { od:190.5, bc:149.2, n:8,  bh:22.4, bs:'3/4"',  rf:104.8, ff:190.5, t:{BL:41.4, WN:39.7, SO:41.4, SW:44.5, TH:41.4, LJ:39.7}, hubOD:105.2,hubLen:76.2 },
+    "3":     { od:209.5, bc:168.3, n:8,  bh:22.4, bs:'3/4"',  rf:127.0, ff:209.5, t:{BL:44.5, WN:42.9, SO:44.5, SW:47.8, TH:44.5, LJ:42.9}, hubOD:127.3,hubLen:82.6 },
+    "4":     { od:273.0, bc:215.9, n:8,  bh:25.4, bs:'7/8"',  rf:157.2, ff:273.0, t:{BL:50.8, WN:49.2, SO:50.8, SW:54.0, TH:50.8, LJ:49.2}, hubOD:157.5,hubLen:92.1 },
+    "5":     { od:330.2, bc:266.7, n:8,  bh:28.6, bs:'1"',    rf:185.7, ff:330.2, t:{BL:57.2, WN:55.6, SO:57.2, SW:60.3, TH:57.2, LJ:55.6}, hubOD:186.0,hubLen:101.6 },
+    "6":     { od:355.6, bc:292.1, n:12, bh:28.6, bs:'1"',    rf:215.9, ff:355.6, t:{BL:60.3, WN:58.7, SO:60.3, SW:63.5, TH:60.3, LJ:58.7}, hubOD:216.3,hubLen:111.1 },
+    "8":     { od:419.1, bc:349.2, n:12, bh:31.8, bs:'1-1/8"',rf:269.9, ff:419.1, t:{BL:69.9, WN:68.3, SO:69.9, SW:73.2, TH:69.9, LJ:68.3}, hubOD:270.3,hubLen:127.0 },
+    "10":    { od:508.0, bc:431.8, n:16, bh:31.8, bs:'1-1/8"',rf:323.9, ff:508.0, t:{BL:82.6, WN:81.0, SO:82.6, SW:85.9, TH:82.6, LJ:81.0}, hubOD:324.5,hubLen:146.1 },
+    "12":    { od:558.8, bc:482.6, n:20, bh:31.8, bs:'1-1/8"',rf:381.0, ff:558.8, t:{BL:88.9, WN:87.4, SO:88.9, SW:92.1, TH:88.9, LJ:87.4}, hubOD:381.5,hubLen:155.6 },
+    "14":    { od:603.2, bc:533.4, n:20, bh:31.8, bs:'1-1/8"',rf:412.8, ff:603.2, t:{BL:95.3, WN:93.7, SO:95.3, SW:null,  TH:null,  LJ:93.7}, hubOD:413.4,hubLen:165.1 },
+    "16":    { od:685.8, bc:603.2, n:20, bh:35.1, bs:'1-1/4"',rf:469.9, ff:685.8, t:{BL:104.8,WN:103.2,SO:104.8,SW:null,  TH:null,  LJ:103.2},hubOD:470.5,hubLen:177.8 },
+    "18":    { od:742.9, bc:654.1, n:20, bh:38.1, bs:'1-3/8"',rf:533.4, ff:742.9, t:{BL:111.1,WN:109.5,SO:111.1,SW:null,  TH:null,  LJ:109.5},hubOD:534.0,hubLen:190.5 },
+    "20":    { od:812.8, bc:723.9, n:24, bh:38.1, bs:'1-3/8"',rf:584.2, ff:812.8, t:{BL:117.5,WN:115.9,SO:117.5,SW:null,  TH:null,  LJ:115.9},hubOD:584.8,hubLen:203.2 },
+    "24":    { od:939.8, bc:838.2, n:24, bh:41.3, bs:'1-1/2"',rf:692.2, ff:939.8, t:{BL:130.2,WN:128.6,SO:130.2,SW:null,  TH:null,  LJ:128.6},hubOD:692.9,hubLen:228.6 },
+  },
+  "900": {
+    "1/2":   { od:120.7, bc:82.6,  n:4,  bh:22.4, bs:'3/4"',  rf:34.9,  ff:120.7, t:{BL:28.6, WN:27.0, SO:28.6, SW:31.8, TH:28.6, LJ:27.0}, hubOD:35.1, hubLen:60.3 },
+    "3/4":   { od:130.2, bc:92.1,  n:4,  bh:22.4, bs:'3/4"',  rf:42.9,  ff:130.2, t:{BL:31.8, WN:30.2, SO:31.8, SW:34.9, TH:31.8, LJ:30.2}, hubOD:43.2, hubLen:63.5 },
+    "1":     { od:139.7, bc:101.6, n:4,  bh:22.4, bs:'3/4"',  rf:50.8,  ff:139.7, t:{BL:34.9, WN:33.5, SO:34.9, SW:38.1, TH:34.9, LJ:33.5}, hubOD:50.8, hubLen:69.9 },
+    "1-1/4": { od:155.6, bc:117.3, n:4,  bh:22.4, bs:'3/4"',  rf:63.5,  ff:155.6, t:{BL:39.7, WN:38.1, SO:39.7, SW:42.9, TH:39.7, LJ:38.1}, hubOD:63.5, hubLen:76.2 },
+    "1-1/2": { od:177.8, bc:130.2, n:4,  bh:25.4, bs:'7/8"',  rf:73.0,  ff:177.8, t:{BL:44.5, WN:42.9, SO:44.5, SW:47.8, TH:44.5, LJ:42.9}, hubOD:73.2, hubLen:82.6 },
+    "2":     { od:196.9, bc:155.6, n:8,  bh:22.4, bs:'3/4"',  rf:91.9,  ff:196.9, t:{BL:50.8, WN:49.2, SO:50.8, SW:54.0, TH:50.8, LJ:49.2}, hubOD:92.1, hubLen:95.3 },
+    "2-1/2": { od:215.9, bc:168.3, n:8,  bh:22.4, bs:'3/4"',  rf:104.8, ff:215.9, t:{BL:54.0, WN:52.3, SO:54.0, SW:57.2, TH:54.0, LJ:52.3}, hubOD:105.2,hubLen:101.6 },
+    "3":     { od:241.3, bc:193.7, n:8,  bh:25.4, bs:'7/8"',  rf:127.0, ff:241.3, t:{BL:57.2, WN:55.6, SO:57.2, SW:60.3, TH:57.2, LJ:55.6}, hubOD:127.3,hubLen:111.1 },
+    "4":     { od:292.1, bc:234.9, n:8,  bh:28.6, bs:'1"',    rf:157.2, ff:292.1, t:{BL:66.5, WN:65.0, SO:66.5, SW:69.9, TH:66.5, LJ:65.0}, hubOD:157.5,hubLen:127.0 },
+    "5":     { od:349.2, bc:279.4, n:8,  bh:31.8, bs:'1-1/8"',rf:185.7, ff:349.2, t:{BL:76.2, WN:74.6, SO:76.2, SW:79.4, TH:76.2, LJ:74.6}, hubOD:186.0,hubLen:142.9 },
+    "6":     { od:381.0, bc:317.5, n:12, bh:28.6, bs:'1"',    rf:215.9, ff:381.0, t:{BL:82.6, WN:81.0, SO:82.6, SW:85.9, TH:82.6, LJ:81.0}, hubOD:216.3,hubLen:152.4 },
+    "8":     { od:469.9, bc:393.7, n:12, bh:35.1, bs:'1-1/4"',rf:269.9, ff:469.9, t:{BL:101.6,WN:100.1,SO:101.6,SW:104.8,TH:101.6,LJ:100.1},hubOD:270.3,hubLen:177.8 },
+    "10":    { od:546.1, bc:469.9, n:16, bh:35.1, bs:'1-1/4"',rf:323.9, ff:546.1, t:{BL:114.3,WN:112.7,SO:114.3,SW:117.5,TH:114.3,LJ:112.7},hubOD:324.5,hubLen:200.0 },
+    "12":    { od:609.6, bc:527.1, n:20, bh:35.1, bs:'1-1/4"',rf:381.0, ff:609.6, t:{BL:127.0,WN:125.4,SO:127.0,SW:130.2,TH:127.0,LJ:125.4},hubOD:381.5,hubLen:215.9 },
+    "14":    { od:641.4, bc:558.8, n:20, bh:35.1, bs:'1-1/4"',rf:412.8, ff:641.4, t:{BL:136.5,WN:134.9,SO:136.5,SW:null,  TH:null,  LJ:134.9},hubOD:413.4,hubLen:228.6 },
+    "16":    { od:704.9, bc:619.1, n:20, bh:38.1, bs:'1-3/8"',rf:469.9, ff:704.9, t:{BL:149.2,WN:147.6,SO:149.2,SW:null,  TH:null,  LJ:147.6},hubOD:470.5,hubLen:247.7 },
+    "18":    { od:812.8, bc:704.9, n:20, bh:44.5, bs:'1-5/8"',rf:533.4, ff:812.8, t:{BL:165.1,WN:163.5,SO:165.1,SW:null,  TH:null,  LJ:163.5},hubOD:534.0,hubLen:266.7 },
+    "20":    { od:876.3, bc:774.7, n:20, bh:44.5, bs:'1-5/8"',rf:584.2, ff:876.3, t:{BL:177.8,WN:176.2,SO:177.8,SW:null,  TH:null,  LJ:176.2},hubOD:584.8,hubLen:285.8 },
+    "24":    { od:1022.4,bc:901.7, n:20, bh:50.8, bs:'1-7/8"',rf:692.2, ff:1022.4,t:{BL:203.2,WN:201.6,SO:203.2,SW:null,  TH:null,  LJ:201.6},hubOD:692.9,hubLen:323.9 },
+  },
+  "1500": {
+    "1/2":   { od:120.7, bc:82.6,  n:4,  bh:22.4, bs:'3/4"',  rf:34.9,  ff:120.7, t:{BL:34.9, WN:33.5, SO:34.9, SW:38.1, TH:34.9, LJ:33.5}, hubOD:35.1, hubLen:73.2 },
+    "3/4":   { od:130.2, bc:92.1,  n:4,  bh:22.4, bs:'3/4"',  rf:42.9,  ff:130.2, t:{BL:38.1, WN:36.6, SO:38.1, SW:41.4, TH:38.1, LJ:36.6}, hubOD:43.2, hubLen:79.4 },
+    "1":     { od:158.8, bc:111.1, n:4,  bh:28.6, bs:'1"',    rf:50.8,  ff:158.8, t:{BL:44.5, WN:42.9, SO:44.5, SW:47.8, TH:44.5, LJ:42.9}, hubOD:50.8, hubLen:88.9 },
+    "1-1/4": { od:184.2, bc:130.2, n:4,  bh:31.8, bs:'1-1/8"',rf:63.5,  ff:184.2, t:{BL:50.8, WN:49.2, SO:50.8, SW:54.0, TH:50.8, LJ:49.2}, hubOD:63.5, hubLen:98.4 },
+    "1-1/2": { od:209.5, bc:149.2, n:4,  bh:35.1, bs:'1-1/4"',rf:73.0,  ff:209.5, t:{BL:57.2, WN:55.6, SO:57.2, SW:60.3, TH:57.2, LJ:55.6}, hubOD:73.2, hubLen:111.1 },
+    "2":     { od:254.0, bc:193.7, n:8,  bh:28.6, bs:'1"',    rf:91.9,  ff:254.0, t:{BL:66.5, WN:65.0, SO:66.5, SW:69.9, TH:66.5, LJ:65.0}, hubOD:92.1, hubLen:130.2 },
+    "2-1/2": { od:279.4, bc:215.9, n:8,  bh:31.8, bs:'1-1/8"',rf:104.8, ff:279.4, t:{BL:76.2, WN:74.6, SO:76.2, SW:79.4, TH:76.2, LJ:74.6}, hubOD:105.2,hubLen:146.1 },
+    "3":     { od:317.5, bc:244.5, n:8,  bh:35.1, bs:'1-1/4"',rf:127.0, ff:317.5, t:{BL:88.9, WN:87.4, SO:88.9, SW:92.1, TH:88.9, LJ:87.4}, hubOD:127.3,hubLen:165.1 },
+    "4":     { od:374.7, bc:298.5, n:8,  bh:38.1, bs:'1-3/8"',rf:157.2, ff:374.7, t:{BL:101.6,WN:100.1,SO:101.6,SW:104.8,TH:101.6,LJ:100.1},hubOD:157.5,hubLen:190.5 },
+    "5":     { od:450.9, bc:361.9, n:8,  bh:44.5, bs:'1-5/8"',rf:185.7, ff:450.9, t:{BL:117.5,WN:115.9,SO:117.5,SW:120.7,TH:117.5,LJ:115.9},hubOD:186.0,hubLen:215.9 },
+    "6":     { od:508.0, bc:412.8, n:12, bh:41.3, bs:'1-1/2"',rf:215.9, ff:508.0, t:{BL:127.0,WN:125.4,SO:127.0,SW:130.2,TH:127.0,LJ:125.4},hubOD:216.3,hubLen:235.0 },
+    "8":     { od:619.1, bc:514.4, n:12, bh:47.8, bs:'1-3/4"',rf:269.9, ff:619.1, t:{BL:152.4,WN:150.8,SO:152.4,SW:155.6,TH:152.4,LJ:150.8},hubOD:270.3,hubLen:279.4 },
+    "10":    { od:749.3, bc:628.7, n:12, bh:54.0, bs:'2"',    rf:323.9, ff:749.3, t:{BL:177.8,WN:176.2,SO:177.8,SW:181.0,TH:177.8,LJ:176.2},hubOD:324.5,hubLen:323.9 },
+    "12":    { od:876.3, bc:736.6, n:16, bh:54.0, bs:'2"',    rf:381.0, ff:876.3, t:{BL:203.2,WN:201.6,SO:203.2,SW:206.4,TH:203.2,LJ:201.6},hubOD:381.5,hubLen:368.3 },
+  },
+  "2500": {
+    "1/2":   { od:133.4, bc:88.9,  n:4,  bh:22.4, bs:'3/4"',  rf:34.9,  ff:133.4, t:{BL:47.8, WN:46.2, SO:47.8, SW:50.8, TH:47.8, LJ:46.2}, hubOD:35.1, hubLen:101.6 },
+    "3/4":   { od:158.8, bc:108.0, n:4,  bh:25.4, bs:'7/8"',  rf:42.9,  ff:158.8, t:{BL:54.0, WN:52.3, SO:54.0, SW:57.2, TH:54.0, LJ:52.3}, hubOD:43.2, hubLen:111.1 },
+    "1":     { od:177.8, bc:123.8, n:4,  bh:28.6, bs:'1"',    rf:50.8,  ff:177.8, t:{BL:60.3, WN:58.7, SO:60.3, SW:63.5, TH:60.3, LJ:58.7}, hubOD:50.8, hubLen:120.7 },
+    "1-1/4": { od:209.5, bc:149.2, n:4,  bh:31.8, bs:'1-1/8"',rf:63.5,  ff:209.5, t:{BL:69.9, WN:68.3, SO:69.9, SW:73.2, TH:69.9, LJ:68.3}, hubOD:63.5, hubLen:136.5 },
+    "1-1/2": { od:238.2, bc:171.5, n:4,  bh:35.1, bs:'1-1/4"',rf:73.0,  ff:238.2, t:{BL:79.4, WN:77.8, SO:79.4, SW:82.6, TH:79.4, LJ:77.8}, hubOD:73.2, hubLen:152.4 },
+    "2":     { od:279.4, bc:215.9, n:8,  bh:28.6, bs:'1"',    rf:91.9,  ff:279.4, t:{BL:88.9, WN:87.4, SO:88.9, SW:92.1, TH:88.9, LJ:87.4}, hubOD:92.1, hubLen:177.8 },
+    "2-1/2": { od:317.5, bc:247.7, n:8,  bh:31.8, bs:'1-1/8"',rf:104.8, ff:317.5, t:{BL:101.6,WN:100.1,SO:101.6,SW:104.8,TH:101.6,LJ:100.1},hubOD:105.2,hubLen:203.2 },
+    "3":     { od:355.6, bc:279.4, n:8,  bh:35.1, bs:'1-1/4"',rf:127.0, ff:355.6, t:{BL:117.5,WN:115.9,SO:117.5,SW:120.7,TH:117.5,LJ:115.9},hubOD:127.3,hubLen:228.6 },
+    "4":     { od:431.8, bc:342.9, n:8,  bh:41.3, bs:'1-1/2"',rf:157.2, ff:431.8, t:{BL:139.7,WN:138.2,SO:139.7,SW:142.9,TH:139.7,LJ:138.2},hubOD:157.5,hubLen:266.7 },
+    "5":     { od:508.0, bc:406.4, n:8,  bh:47.8, bs:'1-3/4"',rf:185.7, ff:508.0, t:{BL:161.9,WN:160.3,SO:161.9,SW:165.1,TH:161.9,LJ:160.3},hubOD:186.0,hubLen:304.8 },
+    "6":     { od:596.9, bc:476.3, n:8,  bh:54.0, bs:'2"',    rf:215.9, ff:596.9, t:{BL:184.2,WN:182.6,SO:184.2,SW:187.4,TH:184.2,LJ:182.6},hubOD:216.3,hubLen:342.9 },
+    "8":     { od:749.3, bc:603.2, n:12, bh:54.0, bs:'2"',    rf:269.9, ff:749.3, t:{BL:215.9,WN:214.4,SO:215.9,SW:219.1,TH:215.9,LJ:214.4},hubOD:270.3,hubLen:406.4 },
+    "10":    { od:914.4, bc:749.3, n:12, bh:60.3, bs:'2-1/4"',rf:323.9, ff:914.4, t:{BL:254.0,WN:252.4,SO:254.0,SW:257.2,TH:254.0,LJ:252.4},hubOD:324.5,hubLen:463.6 },
+    "12":    { od:1066.8,bc:876.3, n:12, bh:66.7, bs:'2-1/2"',rf:381.0, ff:1066.8,t:{BL:284.2,WN:282.6,SO:284.2,SW:287.4,TH:284.2,LJ:282.6},hubOD:381.5,hubLen:520.7 },
+  },
+};
+
+// ============================================================
+// ASME B16.47 Series A (MSS SP-44) DATA — Class 150, 300, 600, 900
+// NPS 26 through 60
+// ============================================================
+const b1647A = {
+  "150": {
+    "26": { od:723.9, bc:647.7, n:28, bh:31.8, bs:'1-1/8"', rf:628.7, ff:723.9, t:{BL:46.0, WN:44.5, SO:46.0, BL_only:null}, hubOD:629.4, hubLen:null },
+    "28": { od:774.7, bc:698.5, n:28, bh:31.8, bs:'1-1/8"', rf:679.5, ff:774.7, t:{BL:47.6, WN:46.0, SO:47.6}, hubOD:680.1, hubLen:null },
+    "30": { od:825.5, bc:749.3, n:28, bh:35.1, bs:'1-1/4"', rf:730.3, ff:825.5, t:{BL:49.3, WN:47.6, SO:49.3}, hubOD:730.9, hubLen:null },
+    "32": { od:876.3, bc:800.1, n:28, bh:35.1, bs:'1-1/4"', rf:781.0, ff:876.3, t:{BL:50.8, WN:49.3, SO:50.8}, hubOD:781.6, hubLen:null },
+    "34": { od:927.1, bc:850.9, n:32, bh:35.1, bs:'1-1/4"', rf:831.9, ff:927.1, t:{BL:52.3, WN:50.8, SO:52.3}, hubOD:832.5, hubLen:null },
+    "36": { od:977.9, bc:901.7, n:32, bh:35.1, bs:'1-1/4"', rf:882.7, ff:977.9, t:{BL:54.0, WN:52.3, SO:54.0}, hubOD:883.3, hubLen:null },
+    "40": { od:1079.5,bc:1003.3,n:36, bh:35.1, bs:'1-1/4"', rf:984.3, ff:1079.5,t:{BL:57.2, WN:55.6, SO:57.2}, hubOD:984.9, hubLen:null },
+    "42": { od:1130.3,bc:1054.1,n:36, bh:35.1, bs:'1-1/4"', rf:1035.1,ff:1130.3,t:{BL:58.7, WN:57.2, SO:58.7}, hubOD:1035.7,hubLen:null },
+    "48": { od:1282.7,bc:1206.5,n:44, bh:35.1, bs:'1-1/4"', rf:1187.5,ff:1282.7,t:{BL:63.5, WN:61.9, SO:63.5}, hubOD:1188.1,hubLen:null },
+  },
+  "300": {
+    "26": { od:812.8, bc:723.9, n:28, bh:35.1, bs:'1-1/4"', rf:628.7, ff:812.8, t:{BL:74.6, WN:73.2, SO:74.6}, hubOD:629.4, hubLen:null },
+    "28": { od:863.6, bc:774.7, n:28, bh:35.1, bs:'1-1/4"', rf:679.5, ff:863.6, t:{BL:79.4, WN:77.8, SO:79.4}, hubOD:680.1, hubLen:null },
+    "30": { od:927.1, bc:838.2, n:28, bh:38.1, bs:'1-3/8"', rf:730.3, ff:927.1, t:{BL:82.6, WN:81.0, SO:82.6}, hubOD:730.9, hubLen:null },
+    "32": { od:990.6, bc:901.7, n:28, bh:41.3, bs:'1-1/2"', rf:781.0, ff:990.6, t:{BL:87.4, WN:85.9, SO:87.4}, hubOD:781.6, hubLen:null },
+    "34": { od:1041.4,bc:952.5, n:32, bh:41.3, bs:'1-1/2"', rf:831.9, ff:1041.4,t:{BL:93.7, WN:92.1, SO:93.7}, hubOD:832.5, hubLen:null },
+    "36": { od:1092.2,bc:1003.3,n:32, bh:41.3, bs:'1-1/2"', rf:882.7, ff:1092.2,t:{BL:98.4, WN:96.8, SO:98.4}, hubOD:883.3, hubLen:null },
+    "40": { od:1200.2,bc:1098.9,n:36, bh:44.5, bs:'1-5/8"', rf:984.3, ff:1200.2,t:{BL:107.9,WN:106.4,SO:107.9}, hubOD:984.9, hubLen:null },
+    "42": { od:1257.3,bc:1149.4,n:40, bh:44.5, bs:'1-5/8"', rf:1035.1,ff:1257.3,t:{BL:111.1,WN:109.5,SO:111.1}, hubOD:1035.7,hubLen:null },
+    "48": { od:1422.4,bc:1314.5,n:44, bh:44.5, bs:'1-5/8"', rf:1187.5,ff:1422.4,t:{BL:125.4,WN:123.8,SO:125.4}, hubOD:1188.1,hubLen:null },
+  },
+  "600": {
+    "26": { od:952.5, bc:850.9, n:28, bh:41.3, bs:'1-1/2"', rf:628.7, ff:952.5, t:{BL:120.7,WN:119.1,SO:120.7}, hubOD:629.4, hubLen:null },
+    "28": { od:1022.4,bc:914.4, n:28, bh:44.5, bs:'1-5/8"', rf:679.5, ff:1022.4,t:{BL:130.2,WN:128.6,SO:130.2}, hubOD:680.1, hubLen:null },
+    "30": { od:1085.9,bc:977.9, n:28, bh:44.5, bs:'1-5/8"', rf:730.3, ff:1085.9,t:{BL:139.7,WN:138.2,SO:139.7}, hubOD:730.9, hubLen:null },
+    "32": { od:1149.4,bc:1028.7,n:28, bh:47.8, bs:'1-3/4"', rf:781.0, ff:1149.4,t:{BL:149.2,WN:147.6,SO:149.2}, hubOD:781.6, hubLen:null },
+    "34": { od:1212.9,bc:1098.9,n:32, bh:47.8, bs:'1-3/4"', rf:831.9, ff:1212.9,t:{BL:157.2,WN:155.6,SO:157.2}, hubOD:832.5, hubLen:null },
+    "36": { od:1276.4,bc:1155.7,n:32, bh:50.8, bs:'1-7/8"', rf:882.7, ff:1276.4,t:{BL:165.1,WN:163.5,SO:165.1}, hubOD:883.3, hubLen:null },
+  },
+  "900": {
+    "26": { od:1098.9,bc:977.9, n:28, bh:50.8, bs:'1-7/8"', rf:628.7, ff:1098.9,t:{BL:165.1,WN:163.5,SO:165.1}, hubOD:629.4, hubLen:null },
+    "28": { od:1168.4,bc:1047.8,n:28, bh:50.8, bs:'1-7/8"', rf:679.5, ff:1168.4,t:{BL:177.8,WN:176.2,SO:177.8}, hubOD:680.1, hubLen:null },
+    "30": { od:1244.6,bc:1117.6,n:28, bh:54.0, bs:'2"',     rf:730.3, ff:1244.6,t:{BL:190.5,WN:188.9,SO:190.5}, hubOD:730.9, hubLen:null },
+    "32": { od:1320.8,bc:1187.5,n:28, bh:54.0, bs:'2"',     rf:781.0, ff:1320.8,t:{BL:203.2,WN:201.6,SO:203.2}, hubOD:781.6, hubLen:null },
+    "34": { od:1397.0,bc:1257.3,n:32, bh:57.2, bs:'2-1/8"', rf:831.9, ff:1397.0,t:{BL:215.9,WN:214.4,SO:215.9}, hubOD:832.5, hubLen:null },
+    "36": { od:1473.2,bc:1327.2,n:32, bh:60.3, bs:'2-1/4"', rf:882.7, ff:1473.2,t:{BL:228.6,WN:227.1,SO:228.6}, hubOD:883.3, hubLen:null },
+  },
+};
+
+// ============================================================
+// ASME B16.47 Series B (API 605) DATA — Class 150, 300, 600
+// NPS 26 through 60 (lighter duty than Series A)
+// ============================================================
+const b1647B = {
+  "150": {
+    "26": { od:723.9, bc:660.4, n:28, bh:28.6, bs:'1"',    rf:628.7, ff:723.9, t:{BL:41.3, WN:39.7, SO:41.3}, hubOD:629.4, hubLen:null },
+    "28": { od:774.7, bc:711.2, n:28, bh:28.6, bs:'1"',    rf:679.5, ff:774.7, t:{BL:42.9, WN:41.3, SO:42.9}, hubOD:680.1, hubLen:null },
+    "30": { od:825.5, bc:762.0, n:28, bh:28.6, bs:'1"',    rf:730.3, ff:825.5, t:{BL:44.5, WN:42.9, SO:44.5}, hubOD:730.9, hubLen:null },
+    "32": { od:876.3, bc:812.8, n:28, bh:28.6, bs:'1"',    rf:781.0, ff:876.3, t:{BL:46.0, WN:44.5, SO:46.0}, hubOD:781.6, hubLen:null },
+    "34": { od:927.1, bc:863.6, n:32, bh:31.8, bs:'1-1/8"',rf:831.9, ff:927.1, t:{BL:47.6, WN:46.0, SO:47.6}, hubOD:832.5, hubLen:null },
+    "36": { od:977.9, bc:914.4, n:32, bh:31.8, bs:'1-1/8"',rf:882.7, ff:977.9, t:{BL:49.3, WN:47.6, SO:49.3}, hubOD:883.3, hubLen:null },
+    "40": { od:1079.5,bc:1016.0,n:36, bh:31.8, bs:'1-1/8"',rf:984.3, ff:1079.5,t:{BL:52.3, WN:50.8, SO:52.3}, hubOD:984.9, hubLen:null },
+    "42": { od:1130.3,bc:1066.8,n:36, bh:31.8, bs:'1-1/8"',rf:1035.1,ff:1130.3,t:{BL:54.0, WN:52.3, SO:54.0}, hubOD:1035.7,hubLen:null },
+    "48": { od:1282.7,bc:1219.2,n:44, bh:31.8, bs:'1-1/8"',rf:1187.5,ff:1282.7,t:{BL:57.2, WN:55.6, SO:57.2}, hubOD:1188.1,hubLen:null },
+  },
+  "300": {
+    "26": { od:812.8, bc:736.6, n:28, bh:31.8, bs:'1-1/8"',rf:628.7, ff:812.8, t:{BL:60.3, WN:58.7, SO:60.3}, hubOD:629.4, hubLen:null },
+    "28": { od:876.3, bc:800.1, n:28, bh:35.1, bs:'1-1/4"',rf:679.5, ff:876.3, t:{BL:65.1, WN:63.5, SO:65.1}, hubOD:680.1, hubLen:null },
+    "30": { od:927.1, bc:850.9, n:28, bh:35.1, bs:'1-1/4"',rf:730.3, ff:927.1, t:{BL:69.9, WN:68.3, SO:69.9}, hubOD:730.9, hubLen:null },
+    "32": { od:990.6, bc:914.4, n:28, bh:38.1, bs:'1-3/8"',rf:781.0, ff:990.6, t:{BL:74.6, WN:73.2, SO:74.6}, hubOD:781.6, hubLen:null },
+    "34": { od:1041.4,bc:965.2, n:32, bh:38.1, bs:'1-3/8"',rf:831.9, ff:1041.4,t:{BL:79.4, WN:77.8, SO:79.4}, hubOD:832.5, hubLen:null },
+    "36": { od:1092.2,bc:1016.0,n:32, bh:38.1, bs:'1-3/8"',rf:882.7, ff:1092.2,t:{BL:84.1, WN:82.6, SO:84.1}, hubOD:883.3, hubLen:null },
+    "40": { od:1200.2,bc:1117.6,n:36, bh:41.3, bs:'1-1/2"',rf:984.3, ff:1200.2,t:{BL:92.1, WN:90.5, SO:92.1}, hubOD:984.9, hubLen:null },
+    "42": { od:1257.3,bc:1168.4,n:40, bh:41.3, bs:'1-1/2"',rf:1035.1,ff:1257.3,t:{BL:96.8, WN:95.3, SO:96.8}, hubOD:1035.7,hubLen:null },
+    "48": { od:1422.4,bc:1327.2,n:44, bh:41.3, bs:'1-1/2"',rf:1187.5,ff:1422.4,t:{BL:111.1,WN:109.5,SO:111.1}, hubOD:1188.1,hubLen:null },
+  },
+  "600": {
+    "26": { od:952.5, bc:863.6, n:28, bh:38.1, bs:'1-3/8"',rf:628.7, ff:952.5, t:{BL:101.6,WN:100.1,SO:101.6}, hubOD:629.4, hubLen:null },
+    "28": { od:1022.4,bc:927.1, n:28, bh:41.3, bs:'1-1/2"',rf:679.5, ff:1022.4,t:{BL:111.1,WN:109.5,SO:111.1}, hubOD:680.1, hubLen:null },
+    "30": { od:1085.9,bc:990.6, n:28, bh:44.5, bs:'1-5/8"',rf:730.3, ff:1085.9,t:{BL:120.7,WN:119.1,SO:120.7}, hubOD:730.9, hubLen:null },
+    "32": { od:1149.4,bc:1041.4,n:28, bh:44.5, bs:'1-5/8"',rf:781.0, ff:1149.4,t:{BL:130.2,WN:128.6,SO:130.2}, hubOD:781.6, hubLen:null },
+    "34": { od:1212.9,bc:1104.9,n:32, bh:47.8, bs:'1-3/4"',rf:831.9, ff:1212.9,t:{BL:139.7,WN:138.2,SO:139.7}, hubOD:832.5, hubLen:null },
+    "36": { od:1276.4,bc:1168.4,n:32, bh:47.8, bs:'1-3/4"',rf:882.7, ff:1276.4,t:{BL:149.2,WN:147.6,SO:149.2}, hubOD:883.3, hubLen:null },
+  },
+};
+
+// ============================================================
+// SEARCH LOGIC
+// ============================================================
+const npsOrder = ['1/2','3/4','1','1-1/4','1-1/2','2','2-1/2','3','3-1/2','4','5','6','8','10','12','14','16','18','20','24','26','28','30','32','34','36','40','42','48'];
+const classOrder = ['150','300','400','600','900','1500','2500'];
+const stdLabel = { 'B16.5':'ASME B16.5', 'B16.47A':'ASME B16.47 Series A (MSS SP-44)', 'B16.47B':'ASME B16.47 Series B (API 605)' };
+const typeNames = { WN:'Weld Neck', SO:'Slip-On', BL:'Blind', SW:'Socket Weld', TH:'Threaded', LJ:'Lap Joint' };
+const typesWithBore = ['WN','SO','SW'];
+
+function getData(std) {
+  if (std === 'B16.5') return b165;
+  if (std === 'B16.47A') return b1647A;
+  if (std === 'B16.47B') return b1647B;
+  return null;
+}
+
+function doSearch() {
+  const std = document.getElementById('fStd').value;
+  const cls = document.getElementById('fClass').value;
+  const type = document.getElementById('fType').value;
+  const nps = document.getElementById('fNps').value;
+  const sch = document.getElementById('fSch').value;
+
+  let results = [];
+  const stds = std ? [std] : ['B16.5','B16.47A','B16.47B'];
+
+  for (const s of stds) {
+    const data = getData(s);
+    if (!data) continue;
+    const classes = cls ? [cls] : classOrder;
+    for (const c of classes) {
+      if (!data[c]) continue;
+      const npsList = nps ? [nps] : npsOrder;
+      for (const n of npsList) {
+        if (!data[c][n]) continue;
+        const row = data[c][n];
+        const types = type ? [type] : Object.keys(typeNames);
+        for (const t of types) {
+          if (row.t[t] === undefined) continue;
+          results.push({ std: s, cls: c, nps: n, type: t, row, sch });
+        }
+      }
+    }
+  }
+
+  renderTable(results, sch);
+  document.getElementById('resultCount').textContent = `검색 결과: ${results.length}건`;
+}
+
+function doReset() {
+  ['fStd','fClass','fType','fNps','fSch'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tableContainer').innerHTML = `<div class="no-result"><div class="icon">📐</div><p>규격, 등급, 타입, 사이즈를 선택하고 검색 버튼을 눌러주세요.</p></div>`;
+  document.getElementById('resultCount').textContent = '조건을 선택하고 검색하세요.';
+}
+
+function getBore(nps, sch) {
+  const p = pipeBore[nps];
+  if (!p) return '-';
+  if (!sch) return `OD ${p.od}`;
+  return p[sch] !== undefined ? p[sch].toFixed(1) : 'N/A';
+}
+
+function renderTable(results, sch) {
+  if (results.length === 0) {
+    document.getElementById('tableContainer').innerHTML = `<div class="no-result"><div class="icon">🔍</div><p>해당 조건에 맞는 데이터가 없습니다. 조건을 변경해 보세요.</p></div>`;
+    return;
+  }
+
+  let html = `<table>
+    <thead>
+      <tr>
+        <th rowspan="2" class="left">규격</th>
+        <th rowspan="2">Class</th>
+        <th rowspan="2">NPS<br><span class="dim-label">(inch)</span></th>
+        <th rowspan="2">DN<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">Type</th>
+        <th rowspan="2">플랜지 OD<br><span class="dim-label">A (mm)</span></th>
+        <th rowspan="2">볼트원 BC<br><span class="dim-label">C (mm)</span></th>
+        <th rowspan="2">볼트 수<br><span class="dim-label">N (개)</span></th>
+        <th rowspan="2">볼트홀 ⌀<br><span class="dim-label">BH (mm)</span></th>
+        <th rowspan="2">볼트 규격<br><span class="dim-label">BS (inch)</span></th>
+        <th rowspan="2">RF OD<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">FF OD<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">두께 t<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">허브 OD<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">허브 길이<br><span class="dim-label">(mm)</span></th>
+        <th rowspan="2">내경 Bore<br><span class="dim-label">${sch ? sch : '파이프OD (mm)'}</span></th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  const npsDnMap = { '1/2':15,'3/4':20,'1':25,'1-1/4':32,'1-1/2':40,'2':50,'2-1/2':65,'3':80,'3-1/2':90,'4':100,'5':125,'6':150,'8':200,'10':250,'12':300,'14':350,'16':400,'18':450,'20':500,'24':600,'26':650,'28':700,'30':750,'32':800,'34':850,'36':900,'40':1000,'42':1050,'48':1200 };
+
+  let lastGroup = '';
+  for (const r of results) {
+    const groupKey = `${r.std}-${r.cls}`;
+    if (groupKey !== lastGroup) {
+      html += `<tr class="group-header"><td colspan="16">${stdLabel[r.std]} &nbsp;|&nbsp; Class ${r.cls}</td></tr>`;
+      lastGroup = groupKey;
+    }
+    const d = r.row;
+    const t = d.t[r.type];
+    const tStr = t !== null && t !== undefined ? t.toFixed(1) : 'N/A';
+    const boreStr = getBore(r.nps, sch);
+    const boreVal = (r.type === 'BL') ? '-' : boreStr;
+    const hubOD = d.hubOD ? d.hubOD.toFixed(1) : '-';
+    const hubLen = d.hubLen ? d.hubLen.toFixed(1) : '-';
+    const dn = npsDnMap[r.nps] || '-';
+    const classBadge = `badge-${r.cls}`;
+    html += `<tr>
+      <td class="left" style="font-size:0.82em">${stdLabel[r.std].replace('ASME ','')}</td>
+      <td><span class="badge ${classBadge}">${r.cls}</span></td>
+      <td class="nps">${r.nps}"</td>
+      <td class="bold">${dn}</td>
+      <td class="bold">${r.type}<br><span style="font-size:0.75em;color:#718096">${typeNames[r.type]}</span></td>
+      <td class="bold">${d.od.toFixed(1)}</td>
+      <td>${d.bc.toFixed(1)}</td>
+      <td class="bold">${d.n}</td>
+      <td>${d.bh.toFixed(1)}</td>
+      <td class="inch">${d.bs}</td>
+      <td>${d.rf.toFixed(1)}</td>
+      <td>${d.ff.toFixed(1)}</td>
+      <td class="bold">${tStr}</td>
+      <td>${r.type === 'BL' ? '-' : hubOD}</td>
+      <td>${r.type === 'BL' ? '-' : hubLen}</td>
+      <td class="bold">${boreVal}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('tableContainer').innerHTML = html;
+}
+
+// Auto-search on load for quick demo
+window.onload = function() {
+  document.getElementById('fStd').value = 'B16.5';
+  document.getElementById('fClass').value = '150';
+  doSearch();
+};
+</script>
+<footer style="background:#1e293b;color:#94a3b8;text-align:center;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;line-height:1.8;margin-top:32px;">
+  <div style="max-width:640px;margin:0 auto;">
+    <p style="color:#cbd5e1;font-weight:600;margin-bottom:4px;">Disclaimer</p>
+    <p>본 계산기는 학습 및 참고 목적으로 제작되었습니다.<br>
+    계산기의 사용으로 인해 발생하는 직접적·간접적 손해에 대해 책임을 지지 않습니다.<br>
+    실제 설계 시 반드시 공인된 전문 엔지니어의 검토를 받으시기 바랍니다.</p>
+    <p style="margin-top:12px;color:#64748b;">&copy; 2026 Marine. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>

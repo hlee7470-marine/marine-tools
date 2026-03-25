@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASME B31.1 배관 두께 계산 프로그램</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f6fb;color:#2e3440;font-size:14px}
+.header{background:linear-gradient(135deg,#1a3a6b,#2557a7);color:#fff;padding:16px 24px}
+.header h1{font-size:1.4rem;font-weight:700}
+.header p{font-size:.8rem;opacity:.8;margin-top:4px}
+.container{max-width:1280px;margin:16px auto;padding:0 16px}
+.tabs{display:flex;gap:4px;margin-bottom:0}
+.tab-btn{padding:10px 28px;background:#b0bec5;border:none;cursor:pointer;border-radius:8px 8px 0 0;font-size:.85rem;font-weight:700;color:#37474f;transition:.2s}
+.tab-btn.active{background:#fff;color:#1a3a6b;border-bottom:3px solid #1a3a6b}
+.tab-content{display:none;background:#fff;border-radius:0 12px 12px 12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.tab-content.active{display:block}
+.section{margin-bottom:18px}
+.section-title{font-size:.85rem;font-weight:700;color:#1a3a6b;border-left:4px solid #1a3a6b;padding-left:8px;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.78rem;font-weight:600;color:#546e7a}
+.field input,.field select{padding:7px 10px;border:1.5px solid #cfd8dc;border-radius:8px;font-size:.88rem;background:#fff;transition:.2s}
+.field input:focus,.field select:focus{border-color:#1a3a6b;outline:none;box-shadow:0 0 0 3px rgba(26,58,107,.1)}
+.field .hint{font-size:.72rem;color:#90a4ae}
+.field input[readonly]{background:#f5f7f9;color:#546e7a}
+hr.div{border:none;border-top:1.5px solid #eceff4;margin:16px 0}
+.btn-calc{background:linear-gradient(135deg,#1a3a6b,#2557a7);color:#fff;border:none;padding:12px;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:8px;transition:.2s;letter-spacing:.5px}
+.btn-calc:hover{background:linear-gradient(135deg,#283593,#1565c0);transform:translateY(-1px)}
+.btn-reset{background:#eceff4;color:#546e7a;border:1.5px solid #cfd8dc;padding:10px;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;width:100%;margin-top:6px}
+.result-box{display:none;margin-top:20px;border:2px solid #e3f2fd;border-radius:12px;overflow:hidden}
+.result-header{background:#1a3a6b;color:#fff;padding:10px 16px;font-weight:700;font-size:.9rem}
+.result-body{padding:16px}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.r-card{background:#f5f7ff;border-radius:8px;padding:10px 14px;border-left:4px solid #1a3a6b}
+.r-card .r-label{font-size:.72rem;color:#546e7a;font-weight:600;text-transform:uppercase}
+.r-card .r-val{font-size:1.25rem;font-weight:700;color:#1a3a6b}
+.r-card .r-unit{font-size:.72rem;color:#90a4ae}
+.r-card.ok{border-left-color:#2e7d32;background:#f1f8e9}
+.r-card.ok .r-val{color:#2e7d32}
+.r-card.fail{border-left-color:#c62828;background:#ffebee}
+.r-card.fail .r-val{color:#c62828}
+.r-card.warn{border-left-color:#f57f17;background:#fffde7}
+.r-card.warn .r-val{color:#e65100}
+.verdict{padding:12px 16px;border-radius:8px;font-weight:700;font-size:.95rem;margin-bottom:14px}
+.verdict.pass{background:#e8f5e9;color:#1b5e20;border:1.5px solid #a5d6a7}
+.verdict.fail{background:#ffebee;color:#b71c1c;border:1.5px solid #ef9a9a}
+.formula-box{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:8px;padding:14px;font-family:'Courier New',monospace;font-size:.82rem;margin-bottom:14px}
+.formula-box h4{font-family:'Segoe UI',sans-serif;font-size:.85rem;color:#1a3a6b;margin-bottom:8px;font-weight:700}
+.f-line{margin:3px 0;color:#37474f}
+.f-key{color:#1a3a6b;font-weight:700}
+.f-eq{color:#2e7d32}
+.step-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:14px}
+.step-table th{background:#1a3a6b;color:#fff;padding:7px 10px;text-align:left}
+.step-table td{padding:6px 10px;border-bottom:1px solid #e0e0e0}
+.step-table tr:hover{background:#f5f7ff}
+.note-box{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 14px;font-size:.8rem;color:#5d4037;margin-top:10px}
+.stress-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.stress-badge{background:#e3f2fd;color:#1a3a6b;border-radius:4px;padding:3px 10px;font-size:.8rem;font-weight:700}
+@media(max-width:768px){.grid-3,.grid-4,.grid-5{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav style="background:#1e293b;display:flex;flex-wrap:wrap;gap:0;padding:0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:sticky;top:0;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3);">
+  <a href="ASME_UG27_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">1. ASME UG-27 Shell &amp; Head 두께</a>
+  <a href="ASME%20B31.1_Pipe_Thickness_Calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;border-bottom:2px solid #3b82f6;white-space:nowrap;">2. ASME B31.1 배관 두께</a>
+  <a href="ASME%20B16.5_Flange_Dimensions.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">3. ASME B16.5 플랜지 치수표</a>
+  <a href="TEMA_Shell_Min_Thickness_Check.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">4. TEMA Shell 최소 두께</a>
+  <a href="tube_expansion_calculator.html" style="padding:10px 14px;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;">5. 튜브 확관율</a>
+</nav>
+<div class="header">
+  <h1>⚙ ASME B31.1 배관 두께 계산 프로그램</h1>
+  <p>Power Piping · 단위: MPa / mm / ℃ · 내압(Internal Pressure) / 외압(External Pressure)</p>
+</div>
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('int')">📌 내압 (Internal Pressure)</button>
+    <button class="tab-btn" onclick="switchTab('ext')">📌 외압 (External Pressure)</button>
+  </div>
+
+  <!-- ======================== INTERNAL PRESSURE TAB ======================== -->
+  <div id="tab-int" class="tab-content active">
+    <div class="section">
+      <div class="section-title">① 재질 (Material) — Pipe (외경 기준, OD-based)</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>재질 (Material Spec)</label>
+          <select id="i_mat" onchange="onMaterialChange('i')">
+            <option value="">-- 재질 선택 --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>재질 유형 (Mat. Type)</label>
+          <input id="i_mattype" readonly placeholder="자동 입력">
+        </div>
+        <div class="field">
+          <label>설계온도에서 S 값 (S, MPa)</label>
+          <div class="stress-row">
+            <input id="i_S" type="number" step="0.1" min="0" placeholder="자동 계산">
+            <span class="stress-badge" id="i_Sbadge">—</span>
+          </div>
+          <span class="hint">온도 입력 후 자동 계산 (수동 변경 가능)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">② 배관 사이즈 (Pipe Dimensions)</div>
+      <div id="i_pipe_section">
+        <div class="grid-5">
+          <div class="field">
+            <label>공칭 구경 (NPS)</label>
+            <select id="i_nps" onchange="onNPSChange('i')">
+              <option value="">-- NPS 선택 --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>스케줄 (Schedule)</label>
+            <select id="i_sch" onchange="onScheduleChange('i')">
+              <option value="">-- 스케줄 선택 --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>외경 D (OD, mm)</label>
+            <input id="i_OD" type="number" step="0.01" min="0" placeholder="자동 입력">
+          </div>
+          <div class="field">
+            <label>공칭 두께 t<sub>nom</sub> (mm)</label>
+            <input id="i_tnom" type="number" step="0.01" min="0" placeholder="자동 입력">
+          </div>
+          <div class="field">
+            <label>내경 d (ID, mm)</label>
+            <input id="i_ID" type="number" step="0.01" min="0" readonly placeholder="자동 계산">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">③ 설계 조건 (Design Conditions)</div>
+      <div class="grid-5">
+        <div class="field">
+          <label>설계 압력 P (MPa, gauge)</label>
+          <input id="i_P" type="number" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>설계 온도 T (℃)</label>
+          <input id="i_T" type="number" step="1" placeholder="0" oninput="onTempChange('i')">
+        </div>
+        <div class="field">
+          <label>온도 계수 y <span class="hint">(Table 104.1.2(A))</span></label>
+          <input id="i_y" type="number" step="0.01" min="0" max="1" placeholder="자동 계산">
+          <span class="hint">자동 계산 (수동 변경 가능)</span>
+        </div>
+        <div class="field">
+          <label>이음효율 E <span class="hint">(Table A-1B)</span></label>
+          <select id="i_weld" onchange="onWeldChange('i')">
+            <option value="">-- 이음 유형 선택 --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>E 값 (종방향 이음 효율)</label>
+          <input id="i_E" type="number" step="0.01" min="0" max="1" placeholder="0.00">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">④ 추가 두께 (Additional Thickness)</div>
+      <div class="grid-4">
+        <div class="field">
+          <label>부식 여유 c (Corrosion Allow., mm)</label>
+          <input id="i_CA" type="number" step="0.1" min="0" value="0" placeholder="0.0">
+        </div>
+        <div class="field">
+          <label>밀 공차 MT (Mill Tolerance, %)</label>
+          <input id="i_MT" type="number" step="0.1" min="0" max="50" value="12.5">
+          <span class="hint">B36.10M Seamless: 12.5%</span>
+        </div>
+        <div class="field">
+          <label>나사/홈 깊이 t<sub>t</sub> (mm)</label>
+          <input id="i_thread" type="number" step="0.1" min="0" value="0" placeholder="0.0">
+        </div>
+        <div class="field">
+          <label>기타 추가 두께 t<sub>a</sub> (mm)</label>
+          <input id="i_other" type="number" step="0.1" min="0" value="0" placeholder="0.0">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcInternal()">📐 내압 배관 두께 계산 (Calculate Internal Pressure Thickness)</button>
+    <button class="btn-reset" onclick="resetTab('i')">↺ 초기화</button>
+
+    <div id="i_result" class="result-box">
+      <div class="result-header">📊 계산 결과 (Calculation Results) — ASME B31.1 Internal Pressure</div>
+      <div class="result-body" id="i_result_body"></div>
+    </div>
+  </div>
+
+  <!-- ======================== EXTERNAL PRESSURE TAB ======================== -->
+  <div id="tab-ext" class="tab-content">
+    <div class="section">
+      <div class="section-title">① 재질 (Material) — Pipe (외경 기준, OD-based)</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>재질 (Material Spec)</label>
+          <select id="e_mat" onchange="onMaterialChange('e')">
+            <option value="">-- 재질 선택 --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>재질 유형 (Mat. Type)</label>
+          <input id="e_mattype" readonly placeholder="자동 입력">
+        </div>
+        <div class="field">
+          <label>설계온도에서 S 값 (S, MPa)</label>
+          <div class="stress-row">
+            <input id="e_S" type="number" step="0.1" min="0" placeholder="자동 계산">
+            <span class="stress-badge" id="e_Sbadge">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">② 배관 사이즈 (Pipe Dimensions)</div>
+      <div id="e_pipe_section">
+        <div class="grid-5">
+          <div class="field">
+            <label>공칭 구경 (NPS)</label>
+            <select id="e_nps" onchange="onNPSChange('e')">
+              <option value="">-- NPS 선택 --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>스케줄 (Schedule)</label>
+            <select id="e_sch" onchange="onScheduleChange('e')">
+              <option value="">-- 스케줄 선택 --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>외경 D (OD, mm)</label>
+            <input id="e_OD" type="number" step="0.01" min="0" placeholder="자동 입력">
+          </div>
+          <div class="field">
+            <label>공칭 두께 t<sub>nom</sub> (mm)</label>
+            <input id="e_tnom" type="number" step="0.01" min="0" placeholder="자동 입력">
+          </div>
+          <div class="field">
+            <label>내경 d (ID, mm)</label>
+            <input id="e_ID" type="number" step="0.01" min="0" readonly placeholder="자동 계산">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">③ 설계 조건 (Design Conditions)</div>
+      <div class="grid-5">
+        <div class="field">
+          <label>외부 설계 압력 P<sub>e</sub> (MPa)</label>
+          <input id="e_P" type="number" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>설계 온도 T (℃)</label>
+          <input id="e_T" type="number" step="1" placeholder="0" oninput="onTempChange('e')">
+        </div>
+        <div class="field">
+          <label>탄성 계수 E<sub>mod</sub> (GPa)</label>
+          <input id="e_Emod" type="number" step="0.1" min="0" placeholder="자동 계산">
+          <span class="hint">온도 기반 자동 계산 (수동 변경 가능)</span>
+        </div>
+        <div class="field">
+          <label>비지지 길이 L (mm)</label>
+          <input id="e_L" type="number" step="1" min="0" placeholder="리브 간격 또는 전장">
+        </div>
+        <div class="field">
+          <label>부식 여유 c (mm)</label>
+          <input id="e_CA" type="number" step="0.1" min="0" value="0" placeholder="0.0">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcExternal()">📐 외압 배관 두께 계산 (Calculate External Pressure Thickness)</button>
+    <button class="btn-reset" onclick="resetTab('e')">↺ 초기화</button>
+
+    <div id="e_result" class="result-box">
+      <div class="result-header">📊 계산 결과 (Calculation Results) — ASME B31.1 External Pressure</div>
+      <div class="result-body" id="e_result_body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA: MATERIALS
+// S values (MPa) at temperature (°C) per ASME B31.1 Appendix A
+// ============================================================
+const materials = {
+  'ASTM A53 Gr. A': {
+    spec:'ASTM A53 Gr. A', type:'ferritic',
+    note:'Welded or Seamless Carbon Steel Pipe',
+    defaultE: 0.85, // ERW default
+    temps:[38,93,149,204,260,316,343,371,399,427],
+    stresses:[96.5,89.6,82.7,79.3,75.9,73.8,72.4,71.0,65.5,51.7]
+  },
+  'ASTM A53 Gr. B': {
+    spec:'ASTM A53 Gr. B', type:'ferritic',
+    note:'Welded or Seamless Carbon Steel Pipe',
+    defaultE: 0.85,
+    temps:[38,93,149,204,260,316,343,371,399,427],
+    stresses:[103,99.3,93.8,89.6,86.2,83.4,82.1,80.7,75.2,56.5]
+  },
+  'ASTM A106 Gr. A': {
+    spec:'ASTM A106 Gr. A', type:'ferritic',
+    note:'Seamless Carbon Steel Pipe for High-Temp Service',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,343,371,399,427,454,482],
+    stresses:[96.5,89.6,82.7,79.3,75.9,73.8,72.4,71.0,65.5,51.7,34.5,20.7]
+  },
+  'ASTM A106 Gr. B': {
+    spec:'ASTM A106 Gr. B', type:'ferritic',
+    note:'Seamless Carbon Steel Pipe for High-Temp Service',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,343,371,399,427,454,482],
+    stresses:[138,130,121,116,112,109,107,107,103,100,82.7,55.2]
+  },
+  'ASTM A106 Gr. C': {
+    spec:'ASTM A106 Gr. C', type:'ferritic',
+    note:'Seamless Carbon Steel Pipe for High-Temp Service',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,343,371,399,427],
+    stresses:[160,152,143,137,132,128,126,124,116,107]
+  },
+  'API 5L Gr. A': {
+    spec:'API 5L Gr. A', type:'ferritic',
+    note:'Line Pipe (ERW/Seamless)',
+    defaultE: 0.85,
+    temps:[38,93,149,204,260,316,343,371,399,427],
+    stresses:[96.5,89.6,82.7,79.3,75.9,73.8,72.4,71.0,65.5,51.7]
+  },
+  'API 5L Gr. B': {
+    spec:'API 5L Gr. B', type:'ferritic',
+    note:'Line Pipe (ERW/Seamless)',
+    defaultE: 0.85,
+    temps:[38,93,149,204,260,316,343,371,399,427],
+    stresses:[103,99.3,93.8,89.6,86.2,83.4,82.1,80.7,75.2,56.5]
+  },
+  'ASTM A335 P1': {
+    spec:'ASTM A335 P1', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (C-0.5Mo)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,399,427,454,482,510,538],
+    stresses:[124,124,121,117,114,112,111,110,109,107,104,96.5,78.6]
+  },
+  'ASTM A335 P11': {
+    spec:'ASTM A335 P11', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (1.25Cr-0.5Mo)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,454,482,510,538,549,566],
+    stresses:[120,120,120,120,120,120,120,120,119,116,107,82.7,69.0,46.2]
+  },
+  'ASTM A335 P22': {
+    spec:'ASTM A335 P22', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (2.25Cr-1Mo)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,454,482,510,538,549,566],
+    stresses:[138,138,138,138,138,138,138,138,136,131,119,93.1,76.6,51.7]
+  },
+  'ASTM A335 P5': {
+    spec:'ASTM A335 P5', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (5Cr-0.5Mo)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,454,482,510,538,566,593],
+    stresses:[124,124,124,120,117,114,112,110,109,108,104,91.7,66.9,43.4]
+  },
+  'ASTM A335 P9': {
+    spec:'ASTM A335 P9', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (9Cr-1Mo)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,454,482,510,538,566,593],
+    stresses:[124,124,124,122,120,118,116,115,114,112,108,96.5,66.2,41.4]
+  },
+  'ASTM A335 P91': {
+    spec:'ASTM A335 P91', type:'ferritic',
+    note:'Seamless Alloy Steel Pipe (9Cr-1Mo-V)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,454,482,510,538,566,593,621,649],
+    stresses:[138,138,138,138,138,138,138,138,138,138,138,138,129,103,72.4,41.4]
+  },
+  'ASTM A312 TP304': {
+    spec:'ASTM A312 TP304', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (304)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538,593,649],
+    stresses:[138,125,114,107,101,96.6,93.1,90.3,88.3,86.9,85.5,84.1]
+  },
+  'ASTM A312 TP304L': {
+    spec:'ASTM A312 TP304L', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (304L)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538],
+    stresses:[115,103,93.1,86.9,82.7,79.3,76.5,73.8,71.0,68.3]
+  },
+  'ASTM A312 TP316': {
+    spec:'ASTM A312 TP316', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (316)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538,593,649],
+    stresses:[138,124,114,107,102,99.0,96.6,93.8,91.7,90.3,89.6,88.3]
+  },
+  'ASTM A312 TP316L': {
+    spec:'ASTM A312 TP316L', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (316L)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538],
+    stresses:[115,103,93.1,86.9,82.7,79.3,76.5,73.8,71.0,68.3]
+  },
+  'ASTM A312 TP321': {
+    spec:'ASTM A312 TP321', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (321)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538,593,649],
+    stresses:[138,124,114,107,102,99.3,96.6,94.5,93.1,91.0,88.3,85.5]
+  },
+  'ASTM A312 TP347': {
+    spec:'ASTM A312 TP347', type:'austenitic',
+    note:'Seamless/Welded Austenitic SS Pipe (347)',
+    defaultE: 1.0,
+    temps:[38,93,149,204,260,316,371,427,482,538,593,649],
+    stresses:[138,129,120,113,109,105,103,101,99.3,97.9,96.6,94.5]
+  }
+};
+
+// ============================================================
+// DATA: PIPE DIMENSIONS (ASME B36.10M / B36.19M)
+// OD in mm, wall thickness in mm
+// ============================================================
+const pipeDB = {
+  '1/2"(NPS 15)': { OD:21.3, sch:{
+    'SCH 5':1.65,'SCH 10':2.11,'SCH 40 (STD)':2.77,'SCH 80 (XH)':3.73,'SCH 160':4.78,'XXH':7.47
+  }},
+  '3/4"(NPS 20)': { OD:26.7, sch:{
+    'SCH 5':1.65,'SCH 10':2.11,'SCH 40 (STD)':2.87,'SCH 80 (XH)':3.91,'SCH 160':5.56,'XXH':7.82
+  }},
+  '1"(NPS 25)': { OD:33.4, sch:{
+    'SCH 5':1.65,'SCH 10':2.77,'SCH 40 (STD)':3.38,'SCH 80 (XH)':4.55,'SCH 160':6.35,'XXH':9.09
+  }},
+  '1-1/4"(NPS 32)': { OD:42.2, sch:{
+    'SCH 5':1.65,'SCH 10':2.77,'SCH 40 (STD)':3.56,'SCH 80 (XH)':4.85,'SCH 160':6.35,'XXH':9.70
+  }},
+  '1-1/2"(NPS 40)': { OD:48.3, sch:{
+    'SCH 5':1.65,'SCH 10':2.77,'SCH 40 (STD)':3.68,'SCH 80 (XH)':5.08,'SCH 160':7.14,'XXH':10.15
+  }},
+  '2"(NPS 50)': { OD:60.3, sch:{
+    'SCH 5':1.65,'SCH 10':2.77,'SCH 40 (STD)':3.91,'SCH 80 (XH)':5.54,'SCH 160':8.74,'XXH':11.07
+  }},
+  '2-1/2"(NPS 65)': { OD:73.0, sch:{
+    'SCH 5':2.11,'SCH 10':3.05,'SCH 40 (STD)':5.16,'SCH 80 (XH)':7.01,'SCH 160':9.53,'XXH':14.02
+  }},
+  '3"(NPS 80)': { OD:88.9, sch:{
+    'SCH 5':2.11,'SCH 10':3.05,'SCH 40 (STD)':5.49,'SCH 80 (XH)':7.62,'SCH 160':11.13,'XXH':15.24
+  }},
+  '3-1/2"(NPS 90)': { OD:101.6, sch:{
+    'SCH 5':2.11,'SCH 10':3.05,'SCH 40 (STD)':5.74,'SCH 80 (XH)':8.08,'XXH':16.15
+  }},
+  '4"(NPS 100)': { OD:114.3, sch:{
+    'SCH 5':2.11,'SCH 10':3.05,'SCH 40 (STD)':6.02,'SCH 60':8.08,'SCH 80 (XH)':8.56,'SCH 120':11.13,'SCH 160':13.49,'XXH':17.12
+  }},
+  '5"(NPS 125)': { OD:141.3, sch:{
+    'SCH 5':2.77,'SCH 10':3.40,'SCH 40 (STD)':6.55,'SCH 80 (XH)':9.53,'SCH 120':12.70,'SCH 160':15.88,'XXH':19.05
+  }},
+  '6"(NPS 150)': { OD:168.3, sch:{
+    'SCH 5':2.77,'SCH 10':3.40,'SCH 40 (STD)':7.11,'SCH 80 (XH)':10.97,'SCH 120':14.27,'SCH 160':18.26,'XXH':21.95
+  }},
+  '8"(NPS 200)': { OD:219.1, sch:{
+    'SCH 5':2.77,'SCH 10':3.76,'SCH 20':6.35,'SCH 30':7.04,'SCH 40 (STD)':8.18,'SCH 60':10.31,'SCH 80 (XH)':12.70,'SCH 100':15.09,'SCH 120':17.48,'SCH 140':19.05,'SCH 160':20.62,'XXH':22.23
+  }},
+  '10"(NPS 250)': { OD:273.1, sch:{
+    'SCH 5':3.40,'SCH 10':4.19,'SCH 20':6.35,'SCH 30':7.80,'SCH 40 (STD)':9.27,'SCH 60':12.70,'SCH 80 (XH)':15.09,'SCH 100':18.26,'SCH 120':21.44,'SCH 140':25.40,'SCH 160':28.58,'XXH':25.40
+  }},
+  '12"(NPS 300)': { OD:323.9, sch:{
+    'SCH 5':3.96,'SCH 10':4.57,'SCH 20':6.35,'SCH 30':8.38,'SCH 40 (STD)':9.53,'SCH 60':14.27,'SCH 80 (XH)':17.48,'SCH 100':20.62,'SCH 120':23.83,'SCH 140':27.79,'SCH 160':33.32,'XXH':25.40
+  }},
+  '14"(NPS 350)': { OD:355.6, sch:{
+    'SCH 5':3.96,'SCH 10':6.35,'SCH 20':7.92,'SCH 30 (STD)':9.53,'SCH 40':11.13,'SCH 60 (XH)':15.09,'SCH 80':19.05,'SCH 100':23.83,'SCH 120':27.79,'SCH 140':31.75,'SCH 160':35.71
+  }},
+  '16"(NPS 400)': { OD:406.4, sch:{
+    'SCH 5':4.19,'SCH 10':6.35,'SCH 20':7.92,'SCH 30 (STD)':9.53,'SCH 40':12.70,'SCH 60 (XH)':16.66,'SCH 80':21.44,'SCH 100':26.19,'SCH 120':30.96,'SCH 140':36.53,'SCH 160':40.49
+  }},
+  '18"(NPS 450)': { OD:457.2, sch:{
+    'SCH 5':4.19,'SCH 10':6.35,'SCH 20':7.92,'SCH (STD)':9.53,'SCH 40':14.27,'SCH 60 (XH)':19.05,'SCH 80':23.83,'SCH 100':29.36,'SCH 120':34.93,'SCH 140':39.67,'SCH 160':45.24
+  }},
+  '20"(NPS 500)': { OD:508.0, sch:{
+    'SCH 5':4.78,'SCH 10':6.35,'SCH 20 (STD)':9.53,'SCH 30':12.70,'SCH 40 (XH)':15.09,'SCH 60':20.62,'SCH 80':26.19,'SCH 100':32.54,'SCH 120':38.10,'SCH 140':44.45,'SCH 160':50.01
+  }},
+  '24"(NPS 600)': { OD:609.6, sch:{
+    'SCH 5':5.54,'SCH 10':6.35,'SCH 20 (STD)':9.53,'SCH 30':14.27,'SCH 40 (XH)':17.48,'SCH 60':24.61,'SCH 80':30.96,'SCH 100':38.89,'SCH 120':46.02,'SCH 140':52.37,'SCH 160':59.54
+  }},
+  '30"(NPS 750)': { OD:762.0, sch:{
+    'SCH 5':6.35,'SCH 10':7.92,'SCH (STD)':9.53,'SCH 20':12.70,'SCH 30 (XH)':15.88,'SCH 40':19.05
+  }},
+  '36"(NPS 900)': { OD:914.4, sch:{
+    'SCH 5':6.35,'SCH 10':9.53,'SCH (STD)':9.53,'SCH 20':12.70,'SCH (XH)':19.05
+  }}
+};
+
+// ============================================================
+// DATA: WELD TYPES / JOINT EFFICIENCY (ASME B31.1 Table A-1B)
+// ============================================================
+const weldTypes = [
+  {name:'SMLS – 이음없음 (Seamless)', E:1.00},
+  {name:'ERW – 전기저항용접 (Electric Resistance Welded)', E:0.85},
+  {name:'ERW + Spot RT 검사 (10% RT)', E:0.90},
+  {name:'ERW + Full RT 검사 (100% RT)', E:1.00},
+  {name:'SAW – 서브머지드아크용접 (Single Arc)', E:0.80},
+  {name:'SAW + Spot RT 검사 (10% RT)', E:0.85},
+  {name:'SAW + Full RT 검사 (100% RT)', E:1.00},
+  {name:'DSAW – 이중서브머지드아크용접', E:0.80},
+  {name:'DSAW + Full RT 검사', E:1.00},
+  {name:'EFW – 전기퓨전용접 (Electric Fusion Welded)', E:0.80},
+  {name:'EFW + Spot RT 검사', E:0.85},
+  {name:'EFW + Full RT 검사', E:1.00},
+  {name:'FBW – 노버트용접 (Furnace Butt Welded)', E:0.60},
+  {name:'FLW – 노겹치기용접 (Furnace Lap Welded)', E:0.80}
+];
+
+// ============================================================
+// HELPER: Interpolate stress at temperature
+// ============================================================
+function interpolateStress(mat, T_C) {
+  const m = materials[mat];
+  if (!m) return null;
+  const T = m.temps, S = m.stresses;
+  if (T_C < T[0]) return S[0]; // below range → use lowest
+  if (T_C > T[T.length-1]) return null; // above range
+  for (let i=0; i<T.length-1; i++) {
+    if (T_C >= T[i] && T_C <= T[i+1]) {
+      return S[i] + (S[i+1]-S[i])*(T_C-T[i])/(T[i+1]-T[i]);
+    }
+  }
+  return S[S.length-1];
+}
+
+// ============================================================
+// HELPER: y coefficient (ASME B31.1 Table 104.1.2(A))
+// ============================================================
+function getY(matType, T_C) {
+  if (matType === 'austenitic') {
+    if (T_C <= 593) return 0.4;
+    return 0.5;
+  }
+  if (matType === 'ferritic') {
+    if (T_C <= 482) return 0.4;
+    if (T_C <= 510) return 0.5;
+    return 0.7;
+  }
+  return 0.4; // other ductile metals
+}
+
+// ============================================================
+// HELPER: Elastic Modulus at temperature (GPa)
+// ============================================================
+function getEmod(matType, T_C) {
+  if (matType === 'austenitic') {
+    const Ts = [20,100,200,300,400,500,600];
+    const Es = [195,190,184,176,168,158,148];
+    return interpArr(Ts,Es,T_C);
+  }
+  // ferritic
+  const Ts = [20,100,200,300,400,500,600];
+  const Es = [200,196,190,183,175,165,152];
+  return interpArr(Ts,Es,T_C);
+}
+function interpArr(Ts,Es,T) {
+  if (T<=Ts[0]) return Es[0];
+  if (T>=Ts[Ts.length-1]) return Es[Ts.length-1];
+  for (let i=0;i<Ts.length-1;i++) {
+    if (T>=Ts[i]&&T<=Ts[i+1]) return Es[i]+(Es[i+1]-Es[i])*(T-Ts[i])/(Ts[i+1]-Ts[i]);
+  }
+  return Es[Es.length-1];
+}
+
+// ============================================================
+// INIT: Populate selects
+// ============================================================
+function initSelects() {
+  const matKeys = Object.keys(materials);
+  ['i_mat','e_mat'].forEach(id => {
+    const sel = document.getElementById(id);
+    matKeys.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = k;
+      sel.appendChild(opt);
+    });
+  });
+  const npsKeys = Object.keys(pipeDB);
+  ['i_nps','e_nps'].forEach(id => {
+    const sel = document.getElementById(id);
+    npsKeys.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = k;
+      sel.appendChild(opt);
+    });
+  });
+  ['i_weld','e_weld'].forEach(id => {
+    const sel = document.getElementById(id);
+    weldTypes.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w.E; opt.textContent = `${w.name}  [E = ${w.E.toFixed(2)}]`;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ── 탭별 데이터 저장소 ──
+const tabState = { i: {}, e: {} };
+
+function saveTabState(p) {
+  const tab = document.getElementById(p === 'i' ? 'tab-int' : 'tab-ext');
+  tab.querySelectorAll('input[id], select[id]').forEach(el => {
+    tabState[p][el.id] = el.value;
+  });
+  // badge 텍스트도 저장
+  const badge = document.getElementById(p + '_Sbadge');
+  if (badge) tabState[p]['__badge_' + p] = badge.textContent;
+}
+
+function restoreTabState(p) {
+  const s = tabState[p];
+  if (!Object.keys(s).length) return;
+  // 1) NPS 먼저 세팅 → schedule 옵션 재생성
+  const npsId = p + '_nps';
+  if (s[npsId]) {
+    const npsEl = document.getElementById(npsId);
+    npsEl.value = s[npsId];
+    onNPSChange(p);               // schedule 옵션 재생성
+  }
+  // 2) 나머지 input/select 값 복원
+  Object.keys(s).forEach(id => {
+    if (id.startsWith('__')) return;
+    const el = document.getElementById(id);
+    if (el) el.value = s[id];
+  });
+  // 3) 허용응력 badge 복원
+  const badge = document.getElementById(p + '_Sbadge');
+  if (badge && s['__badge_' + p]) badge.textContent = s['__badge_' + p];
+  // 4) 결과창이 저장됐다면 유지 (display는 건드리지 않음)
+}
+
+function switchTab(t) {
+  // 현재 탭 데이터 저장
+  const curP = document.getElementById('tab-int').classList.contains('active') ? 'i' : 'e';
+  saveTabState(curP);
+  // 탭 전환
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (t === 'int' && i === 0) || (t === 'ext' && i === 1));
+  });
+  document.getElementById('tab-int').classList.toggle('active', t === 'int');
+  document.getElementById('tab-ext').classList.toggle('active', t === 'ext');
+  // 새 탭 데이터 복원
+  const newP = t === 'int' ? 'i' : 'e';
+  restoreTabState(newP);
+}
+
+function onMaterialChange(p) {
+  const mat = document.getElementById(p+'_mat').value;
+  if (!mat) return;
+  const m = materials[mat];
+  document.getElementById(p+'_mattype').value = m.type === 'ferritic' ? '페라이트계 (Ferritic)' : m.type === 'austenitic' ? '오스테나이트계 (Austenitic)' : 'Other';
+  const T = parseFloat(document.getElementById(p+'_T').value);
+  if (!isNaN(T)) {
+    updateSandY(p, mat, T);
+    if (p==='e') updateEmod(p, mat, T);
+  }
+  if (p==='i') {
+    const E = m.defaultE;
+    document.getElementById('i_E').value = E.toFixed(2);
+  }
+}
+
+function onTempChange(p) {
+  const mat = document.getElementById(p+'_mat').value;
+  const T = parseFloat(document.getElementById(p+'_T').value);
+  if (!mat || isNaN(T)) return;
+  updateSandY(p, mat, T);
+  if (p==='e') updateEmod(p, mat, T);
+}
+
+function updateSandY(p, mat, T) {
+  const S = interpolateStress(mat, T);
+  if (S !== null) {
+    document.getElementById(p+'_S').value = S.toFixed(1);
+    document.getElementById(p+'_Sbadge').textContent = S.toFixed(1)+' MPa';
+  } else {
+    document.getElementById(p+'_S').value = '';
+    document.getElementById(p+'_Sbadge').textContent = '범위 초과!';
+  }
+  if (p==='i') {
+    const y = getY(materials[mat].type, T);
+    document.getElementById('i_y').value = y.toFixed(2);
+  }
+}
+
+function updateEmod(p, mat, T) {
+  const Emod = getEmod(materials[mat].type, T);
+  document.getElementById(p+'_Emod').value = Emod.toFixed(1);
+}
+
+function onWeldChange(p) {
+  const E = parseFloat(document.getElementById(p+'_weld').value);
+  if (!isNaN(E)) document.getElementById(p+'_E').value = E.toFixed(2);
+}
+
+function onNPSChange(p) {
+  const nps = document.getElementById(p+'_nps').value;
+  if (!nps) return;
+  const d = pipeDB[nps];
+  document.getElementById(p+'_OD').value = d.OD;
+  const sel = document.getElementById(p+'_sch');
+  sel.innerHTML = '<option value="">-- 스케줄 선택 --</option>';
+  Object.keys(d.sch).forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = d.sch[s]; opt.textContent = `${s}  (t = ${d.sch[s]} mm)`;
+    sel.appendChild(opt);
+  });
+  document.getElementById(p+'_tnom').value = '';
+  document.getElementById(p+'_ID').value = '';
+}
+
+function onScheduleChange(p) {
+  const t = parseFloat(document.getElementById(p+'_sch').value);
+  const OD = parseFloat(document.getElementById(p+'_OD').value);
+  if (!isNaN(t)) {
+    document.getElementById(p+'_tnom').value = t;
+    if (!isNaN(OD)) document.getElementById(p+'_ID').value = (OD - 2*t).toFixed(2);
+  }
+}
+
+function fmt(v, dec=3) { return isNaN(v) ? '—' : Number(v).toFixed(dec); }
+
+function resetTab(p) {
+  const prefix = p+'_';
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(el => {
+    if (el.tagName==='SELECT') el.value='';
+    else if (el.tagName==='INPUT' && !el.readOnly) el.value='';
+    else if (el.tagName==='INPUT' && el.readOnly) el.value='';
+  });
+  document.getElementById(p==='i'?'i_result':'e_result').style.display='none';
+  if (p==='i') {
+    document.getElementById('i_CA').value=0;
+    document.getElementById('i_MT').value=12.5;
+    document.getElementById('i_thread').value=0;
+    document.getElementById('i_other').value=0;
+    document.getElementById('i_Sbadge').textContent='—';
+  } else {
+    document.getElementById('e_CA').value=0;
+    document.getElementById('e_Sbadge').textContent='—';
+  }
+}
+
+// ============================================================
+// CALCULATION: INTERNAL PRESSURE
+// ASME B31.1 Para. 104.1.2
+// ============================================================
+function calcInternal() {
+  const matKey = document.getElementById('i_mat').value;
+  const P = parseFloat(document.getElementById('i_P').value);
+  const T_C = parseFloat(document.getElementById('i_T').value);
+  const S = parseFloat(document.getElementById('i_S').value);
+  const E = parseFloat(document.getElementById('i_E').value);
+  const y = parseFloat(document.getElementById('i_y').value);
+  const CA = parseFloat(document.getElementById('i_CA').value)||0;
+  const MT = parseFloat(document.getElementById('i_MT').value)||0;
+  const tThread = parseFloat(document.getElementById('i_thread').value)||0;
+  const tOther = parseFloat(document.getElementById('i_other').value)||0;
+
+  const OD = parseFloat(document.getElementById('i_OD').value);
+  const tnom = parseFloat(document.getElementById('i_tnom').value);
+  let ID = parseFloat(document.getElementById('i_ID').value);
+
+  // Validation
+  const errors = [];
+  if (!matKey) errors.push('재질을 선택하세요.');
+  if (isNaN(P)||P<=0) errors.push('설계 압력(P)을 입력하세요.');
+  if (isNaN(T_C)) errors.push('설계 온도(T)를 입력하세요.');
+  if (isNaN(S)||S<=0) errors.push('허용응력(S)을 입력하세요.');
+  if (isNaN(E)||E<=0||E>1) errors.push('이음효율(E)을 입력하세요 (0 < E ≤ 1).');
+  if (isNaN(y)) errors.push('온도계수(y)를 입력하세요.');
+  if (isNaN(OD)||OD<=0) errors.push('외경(OD)을 입력하세요.');
+  if (isNaN(tnom)||tnom<=0) errors.push('공칭 두께(t_nom)를 입력하세요.');
+  if (errors.length>0) { alert('입력 오류:\n'+errors.join('\n')); return; }
+
+  if (isNaN(ID)) ID = OD - 2*tnom;
+
+  // SE check
+  const SE = S * E;
+  if (P >= 2*SE) {
+    alert('경고: 설계 압력 P ≥ 2SE\n수식의 유효 범위를 벗어났습니다. (P < 2SE 조건 위반)');
+    return;
+  }
+
+  // Pressure design thickness — Pipe (OD-based): Eq. 3  t = PD / (2(SE + Py))
+  const t_p = (P * OD) / (2 * (SE + P * y));
+
+  // Additional thickness A
+  const A = CA + tThread + tOther;
+  // Minimum required thickness (before mill tolerance)
+  const t_m = t_p + A;
+
+  // Available thickness (t_nom corrected for mill tolerance)
+  const mt_factor = 1 - MT / 100;
+  const t_avail = tnom * mt_factor - CA;
+
+  // Check
+  const pass = t_avail >= t_m;
+
+  // Min required nominal thickness (to satisfy t_m considering mill tolerance and CA)
+  const t_req_nom = (t_m + CA) / mt_factor; // required nominal schedule thickness
+
+  // Max allowable working pressure — OD-based
+  const MAWP = (2 * SE * tnom * mt_factor) / (OD - 2 * y * tnom * mt_factor);
+
+  // Render
+  const matObj = materials[matKey];
+  const maxTempStr = matObj ? `${matObj.temps[matObj.temps.length-1]}°C` : '—';
+
+  document.getElementById('i_result').style.display = 'block';
+  document.getElementById('i_result_body').innerHTML = `
+    <div class="verdict ${pass?'pass':'fail'}">
+      ${pass ? '✅ 판정: PASS — 선택 스케줄 두께가 요구 두께를 만족합니다.' : '❌ 판정: FAIL — 선택 스케줄 두께가 요구 두께에 미달합니다. 두꺼운 스케줄을 선택하세요.'}
+    </div>
+
+    <div class="formula-box">
+      <h4>📐 적용 공식 (ASME B31.1 Para. 104.1.2)</h4>
+      <div class="f-line"><span class="f-key">Pipe (OD기준) Eq.3:</span> <span class="f-eq">t = P·D / (2(SE + Py))</span></div>
+      <div class="f-line"><span class="f-key">t<sub>m</sub> = t + A</span>  (최소 필요 두께 = 압력설계두께 + 추가여유)</div>
+      <div class="f-line"><span class="f-key">A = c + t<sub>t</sub> + t<sub>a</sub></span>  (부식 + 나사/홈 + 기타)</div>
+      <div class="f-line"><span class="f-key">t<sub>avail</sub> = t<sub>nom</sub> × (1 − MT%) − c</span>  (유효 두께)</div>
+      <div class="f-line"><span class="f-key">MAWP</span> (OD기준): <span class="f-eq">MAWP = 2SE·t<sub>eff</sub> / (D − 2y·t<sub>eff</sub>)</span></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="r-card"><div class="r-label">설계 압력 P</div><div class="r-val">${fmt(P,2)}</div><div class="r-unit">MPa</div></div>
+      <div class="r-card"><div class="r-label">설계 온도 T</div><div class="r-val">${fmt(T_C,0)}</div><div class="r-unit">℃</div></div>
+      <div class="r-card"><div class="r-label">허용응력 S</div><div class="r-val">${fmt(S,1)}</div><div class="r-unit">MPa</div></div>
+      <div class="r-card"><div class="r-label">이음효율 E</div><div class="r-val">${fmt(E,2)}</div><div class="r-unit">—</div></div>
+      <div class="r-card"><div class="r-label">온도계수 y</div><div class="r-val">${fmt(y,2)}</div><div class="r-unit">—</div></div>
+      <div class="r-card"><div class="r-label">SE 값</div><div class="r-val">${fmt(SE,2)}</div><div class="r-unit">MPa</div></div>
+      <div class="r-card"><div class="r-label">외경 D (OD)</div><div class="r-val">${fmt(OD,2)}</div><div class="r-unit">mm</div></div>
+      <div class="r-card"><div class="r-label">내경 d (ID)</div><div class="r-val">${fmt(ID,2)}</div><div class="r-unit">mm</div></div>
+    </div>
+
+    <table class="step-table">
+      <thead><tr><th>단계 (Step)</th><th>항목 (Item)</th><th>수식 (Formula)</th><th>결과 (Result)</th><th>단위</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>압력설계두께 t</td><td>t = P·D/(2(SE+Py)) = ${P}×${fmt(OD,2)}/(2×(${fmt(SE,2)}+${P}×${y}))</td><td><strong>${fmt(t_p,3)}</strong></td><td>mm</td></tr>
+        <tr><td>2</td><td>추가두께 A</td><td>A = c + t_thread + t_other = ${CA} + ${tThread} + ${tOther}</td><td><strong>${fmt(A,3)}</strong></td><td>mm</td></tr>
+        <tr><td>3</td><td>최소 필요 두께 t<sub>m</sub></td><td>t_m = t + A = ${fmt(t_p,3)} + ${fmt(A,3)}</td><td><strong>${fmt(t_m,3)}</strong></td><td>mm</td></tr>
+        <tr><td>4</td><td>밀 공차 적용 후 유효두께 t<sub>avail</sub></td><td>t_avail = t_nom × (1 − MT%) − c = ${tnom} × (1 − ${MT}%) − ${CA}</td><td><strong>${fmt(t_avail,3)}</strong></td><td>mm</td></tr>
+        <tr style="${!pass?'background:#fff0f0':''}"><td>5</td><td>두께 검토</td><td>t_avail ≥ t_m?</td><td><strong>${fmt(t_avail,3)} ${pass?'≥':'<'} ${fmt(t_m,3)}</strong></td><td>${pass?'✅ OK':'❌ NG'}</td></tr>
+        <tr><td>6</td><td>필요 최소 스케줄 두께 t<sub>req,nom</sub></td><td>t_req_nom = (t_m + c) / (1 − MT%) = (${fmt(t_m,3)}+${CA})/(1−${MT}%)</td><td><strong>${fmt(t_req_nom,3)}</strong></td><td>mm</td></tr>
+        <tr><td>7</td><td>최대 허용 사용 압력 MAWP</td><td>OD 기준: 2SE·t_eff / (D − 2y·t_eff)</td><td><strong>${fmt(MAWP,3)}</strong></td><td>MPa</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      📌 <strong>참고 (Notes):</strong><br>
+      • 적용 재질: ${matKey} — ${matObj?matObj.note:''} | 재질 유형: ${matObj?matObj.type:''} | 최대 적용온도: ${maxTempStr}<br>
+      • 이 계산은 직선 배관(Straight Pipe)의 압력설계두께입니다. 굽힘부, 분기부, 플랜지 등은 별도 계산이 필요합니다.<br>
+      • A = 부식여유(c) + 나사/홈 깊이(t_t) + 기타(t_a) | 밀공차(MT): ASME B36.10M Seamless 기본 12.5%<br>
+      • ASME B31.1 Para. 104.1.2, Eq. 3 | 온도계수 y: Table 104.1.2(A) | 이음효율 E: Table A-1B
+    </div>
+  `;
+}
+
+// ============================================================
+// CALCULATION: EXTERNAL PRESSURE
+// ASME B31.1 Para. 104.1.3 → ASME BPVC Sec VIII Div.1 UG-28
+// ============================================================
+function calcExternal() {
+  const matKey = document.getElementById('e_mat').value;
+  const P_e = parseFloat(document.getElementById('e_P').value);
+  const T_C = parseFloat(document.getElementById('e_T').value);
+  const S = parseFloat(document.getElementById('e_S').value);
+  const E_GPa = parseFloat(document.getElementById('e_Emod').value);
+  const L = parseFloat(document.getElementById('e_L').value);
+  const CA = parseFloat(document.getElementById('e_CA').value)||0;
+
+  const OD = parseFloat(document.getElementById('e_OD').value);
+  const tnom = parseFloat(document.getElementById('e_tnom').value);
+
+  const errors = [];
+  if (!matKey) errors.push('재질을 선택하세요.');
+  if (isNaN(P_e)||P_e<=0) errors.push('외부 설계 압력(Pe)을 입력하세요.');
+  if (isNaN(T_C)) errors.push('설계 온도(T)를 입력하세요.');
+  if (isNaN(S)||S<=0) errors.push('허용응력(S)을 입력하세요.');
+  if (isNaN(E_GPa)||E_GPa<=0) errors.push('탄성계수(E_mod)를 입력하세요.');
+  if (isNaN(L)||L<=0) errors.push('비지지 길이(L)를 입력하세요.');
+  if (isNaN(OD)||OD<=0) errors.push('외경(OD)을 입력하세요.');
+  if (isNaN(tnom)||tnom<=0) errors.push('공칭 두께(t_nom)를 입력하세요.');
+  if (errors.length>0) { alert('입력 오류:\n'+errors.join('\n')); return; }
+
+  const E_MPa = E_GPa * 1000; // Convert GPa to MPa
+  const nu = 0.3; // Poisson's ratio (steel)
+
+  // Effective thickness after corrosion
+  const t_eff = tnom - CA;
+  if (t_eff <= 0) { alert('유효 두께(t_eff = t_nom - c)가 0 이하입니다.'); return; }
+
+  const Do_t = OD / t_eff;
+  const L_Do = L / OD;
+
+  // Windenburg-Trilling approximation for critical external pressure
+  // P_cr = 2.42E(t/Do)^2.5 / ((1-v^2)^0.75 * (L/Do - 0.45*sqrt(t/Do)))
+  const t_Do = t_eff / OD;
+  const factor1 = 2.42 * E_MPa * Math.pow(t_Do, 2.5);
+  const nu2_fac = Math.pow(1 - nu*nu, 0.75); // = (1-0.09)^0.75 ≈ 0.932
+  const L_Do_corr = L_Do - 0.45 * Math.sqrt(t_Do);
+
+  let P_cr, Pa, method;
+  if (L_Do_corr <= 0) {
+    // Very short cylinder — use long cylinder formula as conservative
+    P_cr = (2 * E_MPa) / (1 - nu*nu) * Math.pow(t_Do, 3);
+    method = '단(短)원통 — 장원통 보수적 공식 적용';
+  } else {
+    P_cr = factor1 / (nu2_fac * L_Do_corr);
+    method = 'Windenburg-Trilling 공식 (중간 길이 원통)';
+  }
+
+  // Safety factor = 3.0 per ASME practice
+  const SF = 3.0;
+  Pa = P_cr / SF;
+
+  const pass = Pa >= P_e;
+
+  // Required thickness (iterate or solve analytically via Newton)
+  // P_e = 2.42E * (t/Do)^2.5 / (nu2_fac * (L/Do - 0.45*(t/Do)^0.5)) / SF
+  // Solve numerically for t_req (OD and L fixed)
+  let t_req = solveExtThickness(P_e, OD, L, E_MPa, nu2_fac, SF);
+  const t_req_nom = t_req + CA; // include corrosion allowance
+
+  // ASME Factor A approximation (geometric factor)
+  const factorA = (0.0625 * t_eff / OD) / (L_Do * Math.sqrt(Do_t));
+  // Factor B = E_mod * A / 2 (elastic range)
+  const factorB = E_MPa * factorA / 2;
+  const Pa_ASME = 4 * factorB / (3 * Do_t);
+
+  const matObj = materials[matKey];
+
+  document.getElementById('e_result').style.display = 'block';
+  document.getElementById('e_result_body').innerHTML = `
+    <div class="verdict ${pass?'pass':'fail'}">
+      ${pass ? '✅ 판정: PASS — 선택 스케줄이 외압 설계 조건을 만족합니다.' : '❌ 판정: FAIL — 선택 스케줄이 외압 설계 조건에 미달합니다. 두꺼운 스케줄 또는 보강 링 추가를 검토하세요.'}
+    </div>
+
+    <div class="formula-box">
+      <h4>📐 적용 공식 (ASME B31.1 Para. 104.1.3 → ASME BPVC Sec.VIII Div.1 UG-28)</h4>
+      <div class="f-line"><span class="f-key">좌굴 임계압력 (Windenburg-Trilling):</span></div>
+      <div class="f-line f-eq">  P_cr = 2.42·E·(t/Do)^2.5 / [(1−ν²)^0.75 · (L/Do − 0.45·√(t/Do))]</div>
+      <div class="f-line"><span class="f-key">허용 외압 P_a = P_cr / SF</span>  (안전계수 SF = 3.0)</div>
+      <div class="f-line"><span class="f-key">ASME 인수 A (근사):</span> A ≈ 0.0625·(t/Do) / [L/Do · √(Do/t)]</div>
+      <div class="f-line"><span class="f-key">ASME 인수 B (탄성범위):</span> B = E·A / 2</div>
+      <div class="f-line"><span class="f-key">ASME P_a (UG-28 근사):</span> P_a = 4B / (3·Do/t)</div>
+    </div>
+
+    <div class="result-grid">
+      <div class="r-card"><div class="r-label">외부 설계 압력 P_e</div><div class="r-val">${fmt(P_e,3)}</div><div class="r-unit">MPa</div></div>
+      <div class="r-card"><div class="r-label">탄성계수 E_mod</div><div class="r-val">${fmt(E_GPa,1)}</div><div class="r-unit">GPa</div></div>
+      <div class="r-card"><div class="r-label">비지지 길이 L</div><div class="r-val">${fmt(L,0)}</div><div class="r-unit">mm</div></div>
+      <div class="r-card"><div class="r-label">외경 Do</div><div class="r-val">${fmt(OD,2)}</div><div class="r-unit">mm</div></div>
+      <div class="r-card"><div class="r-label">유효 두께 t_eff</div><div class="r-val">${fmt(t_eff,3)}</div><div class="r-unit">mm</div></div>
+      <div class="r-card"><div class="r-label">Do/t_eff</div><div class="r-val">${fmt(Do_t,2)}</div><div class="r-unit">—</div></div>
+      <div class="r-card"><div class="r-label">L/Do</div><div class="r-val">${fmt(L_Do,4)}</div><div class="r-unit">—</div></div>
+      <div class="r-card"><div class="r-label">허용응력 S</div><div class="r-val">${fmt(S,1)}</div><div class="r-unit">MPa</div></div>
+    </div>
+
+    <table class="step-table">
+      <thead><tr><th>단계</th><th>항목</th><th>수식</th><th>결과</th><th>단위</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Do/t (두께비)</td><td>Do/t = ${fmt(OD,2)} / ${fmt(t_eff,3)}</td><td><strong>${fmt(Do_t,3)}</strong></td><td>—</td></tr>
+        <tr><td>2</td><td>L/Do (길이비)</td><td>L/Do = ${fmt(L,1)} / ${fmt(OD,2)}</td><td><strong>${fmt(L_Do,4)}</strong></td><td>—</td></tr>
+        <tr><td>3</td><td>임계 외압 P_cr</td><td>${method}</td><td><strong>${fmt(P_cr,4)}</strong></td><td>MPa</td></tr>
+        <tr><td>4</td><td>안전계수 SF</td><td>ASME 관행: SF = 3.0</td><td><strong>3.0</strong></td><td>—</td></tr>
+        <tr><td>5</td><td>허용 외압 P_a</td><td>P_a = P_cr / SF = ${fmt(P_cr,4)} / 3.0</td><td><strong>${fmt(Pa,4)}</strong></td><td>MPa</td></tr>
+        <tr style="${!pass?'background:#fff0f0':''}"><td>6</td><td>외압 검토</td><td>P_a ≥ P_e?</td><td><strong>${fmt(Pa,4)} ${pass?'≥':'<'} ${fmt(P_e,3)}</strong></td><td>${pass?'✅ OK':'❌ NG'}</td></tr>
+        <tr><td>7</td><td>ASME Factor A (근사)</td><td>A ≈ 0.0625·(t/Do) / [L/Do·√(Do/t)]</td><td><strong>${fmt(factorA,6)}</strong></td><td>—</td></tr>
+        <tr><td>8</td><td>ASME Factor B (탄성범위)</td><td>B = E·A/2 = ${fmt(E_MPa,0)}×${fmt(factorA,6)}/2</td><td><strong>${fmt(factorB,2)}</strong></td><td>MPa</td></tr>
+        <tr><td>9</td><td>ASME UG-28 P_a (근사)</td><td>P_a = 4B/(3·Do/t)</td><td><strong>${fmt(Pa_ASME,4)}</strong></td><td>MPa</td></tr>
+        <tr><td>10</td><td>필요 외압 설계두께 t_req</td><td>수치해석 (P_a = P_e 에서 t 역산)</td><td><strong>${t_req>0?fmt(t_req,3):'계산 불가'}</strong></td><td>mm</td></tr>
+        <tr><td>11</td><td>필요 공칭 두께 (CA 포함)</td><td>t_req_nom = t_req + c = ${t_req>0?fmt(t_req,3):'?'} + ${CA}</td><td><strong>${t_req>0?fmt(t_req_nom,3):'계산 불가'}</strong></td><td>mm</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      📌 <strong>참고 (Notes):</strong><br>
+      • 적용 재질: ${matKey} | 탄성계수 E_mod: ${fmt(E_GPa,1)} GPa (${fmt(T_C,0)}℃ 기준)<br>
+      • <strong>주의:</strong> 외압 계산은 Windenburg-Trilling 좌굴 공식을 사용한 근사값입니다.<br>
+        정확한 결과를 위해 ASME BPVC Sec.VIII Div.1 UG-28 차트(Fig. G, HA-1~HA-3)를 사용하세요.<br>
+      • Do/t &lt; 10인 두꺼운 배관은 Lamé 방정식 또는 다른 방법이 적합할 수 있습니다.<br>
+      • 보강 링(Stiffening Ring) 설치 시 비지지 길이 L을 링 간격으로 입력하세요.<br>
+      • ASME B31.1 Para. 104.1.3 → ASME BPVC Sec.VIII Div.1 UG-28(c) 참조
+    </div>
+  `;
+}
+
+// Numerical solver for required external pressure thickness
+function solveExtThickness(P_e, OD, L, E_MPa, nu2_fac, SF) {
+  const L_OD = L / OD;
+  let t = OD / 100; // initial guess
+  for (let iter = 0; iter < 200; iter++) {
+    const t_Do = t / OD;
+    const L_Do_corr = L_OD - 0.45 * Math.sqrt(t_Do);
+    let P_cr;
+    if (L_Do_corr <= 0) {
+      P_cr = 2 * E_MPa / (1 - 0.09) * Math.pow(t_Do, 3);
+    } else {
+      P_cr = 2.42 * E_MPa * Math.pow(t_Do, 2.5) / (nu2_fac * L_Do_corr);
+    }
+    const Pa = P_cr / SF;
+    if (Pa >= P_e) return t;
+    t += OD / 2000;
+    if (t > OD / 2) break;
+  }
+  return -1;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initSelects();
+</script>
+<footer style="background:#1e293b;color:#94a3b8;text-align:center;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;line-height:1.8;margin-top:32px;">
+  <div style="max-width:640px;margin:0 auto;">
+    <p style="color:#cbd5e1;font-weight:600;margin-bottom:4px;">Disclaimer</p>
+    <p>본 계산기는 학습 및 참고 목적으로 제작되었습니다.<br>
+    계산기의 사용으로 인해 발생하는 직접적·간접적 손해에 대해 책임을 지지 않습니다.<br>
+    실제 설계 시 반드시 공인된 전문 엔지니어의 검토를 받으시기 바랍니다.</p>
+    <p style="margin-top:12px;color:#64748b;">&copy; 2026 Marine. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>
